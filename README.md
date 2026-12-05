@@ -3,6 +3,20 @@
 注册工作室的公开项目。网页、Python 兼容层、平台适配器和调用代码公开，
 Rust 核心引擎以编译后的二进制随项目分发。
 
+## 仓库和更新方式
+
+本仓库是官方公开共享仓库：
+
+<https://github.com/tangyu0007/GPT-Free-Sign-up>
+
+公开仓库使用独立、干净的 Git 历史，由维护者从私有完整源码仓库经过构建、
+边界检查和导出流程生成。这里不是 Rust 核心源码仓库，也不会包含 `.rs`、
+`Cargo.toml`、`Cargo.lock`、私有构建脚本或私有仓库历史。
+
+用户更新时可执行 `git pull --ff-only origin main`；维护者不得直接把私有分支
+推送到本仓库。仓库关系、公开内容范围、二进制校验和发布规则见
+`docs/REPOSITORIES_AND_RELEASES.md`。
+
 ## 运行方式
 
 Windows 版引擎位于：

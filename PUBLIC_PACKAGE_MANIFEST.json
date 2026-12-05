@@ -1,6 +1,8 @@
 {
   "project": "GPT-Free-Sign up",
   "repository_slug": "GPT-Free-Sign-up",
+  "public_repository": "https://github.com/tangyu0007/GPT-Free-Sign-up",
+  "generated_from_private_source_repository": true,
   "rust_engine_source_included": false,
   "files": [
     {
@@ -27,6 +29,11 @@
       "path": "backup_postgres_accounts.py",
       "bytes": 2120,
       "sha256": "a7d6a9d4edb47e3f773f9ef19b5b4dcb27dba95e6b4fc311406a169e16f7510c"
+    },
+    {
+      "path": "docs/REPOSITORIES_AND_RELEASES.md",
+      "bytes": 2417,
+      "sha256": "b4f81547b7e6d960d102f2feef946ec7949968694a4d5d120c863e94f2910503"
     },
     {
       "path": "docs/RUST_ENGINE_API.md",
@@ -420,8 +427,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 1454,
-      "sha256": "308a5022735ce0f3a8b4c2bf0e1845547fa331fe08e8220ff45b81356a17228e"
+      "bytes": 2078,
+      "sha256": "b17d149729f740afe288d6b0788b8751d869edcb1ad1dce4abc737bd950a368f"
     },
     {
       "path": "requirements.txt",
