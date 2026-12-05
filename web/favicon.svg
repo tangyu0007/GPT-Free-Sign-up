@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g transform="rotate(-7 32 32)">
+    <rect x="9" y="7" width="46" height="50" rx="13" fill="#ffd84d" stroke="#25211e" stroke-width="4"/>
+    <text x="32" y="43" text-anchor="middle" font-family="Arial,Microsoft YaHei,sans-serif" font-size="32" font-weight="900" fill="#25211e">R</text>
+  </g>
+</svg>

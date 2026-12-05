@@ -1,0 +1,54 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+native/**/target/
+rust-panel/target/
+.native-build/
+.coverage
+htmlcov/
+
+# 本机配置与凭据，不入库
+settings.json
+config.yaml
+config.yaml.bak
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+香港服务器账号密码.txt
+data/
+engine/data/
+
+# 运行时数据库、锁与临时文件，不入库
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.lock
+!rust-panel/Cargo.lock
+*.tmp
+*.bak
+*.jsonl
+*.log
+
+# Private Rust engine source never belongs in the public repository
+rust-panel/src/
+rust-panel/Cargo.toml
+rust-panel/Cargo.lock
+native/dispatch_gate/
+native/proxy_pool/
+
+# Public distributions carry compiled binaries only
+!rust-panel/target/
+rust-panel/target/*
+!rust-panel/target/release/
+rust-panel/target/release/*
+!rust-panel/target/release/registration-rust-panel
+!rust-panel/target/release/registration-rust-panel.exe

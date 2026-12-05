@@ -1,0 +1,3307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注册工作室</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=be7a26973b70">
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #fff; --line: #e3e6ea; --text: #1f2328;
+    --muted: #6b7280; --accent: #2563eb; --ok: #15803d; --warn: #b45309;
+    --bad: #b91c1c; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.55 system-ui, "Microsoft YaHei", sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 15px; margin: 0; font-weight: 650; }
+  .pill {
+    font-size: 12px; padding: 2px 9px; border-radius: 20px;
+    background: #eef1f5; color: var(--muted);
+  }
+  .pill.ok { background: #ecfdf3; color: var(--ok); }
+  .pill.bad { background: #fef2f2; color: var(--bad); }
+  .spacer { flex: 1; }
+  nav { display: flex; gap: 4px; padding: 10px 20px 0; }
+  nav button {
+    border: 1px solid transparent; background: none; padding: 7px 15px;
+    border-radius: 8px 8px 0 0; font: inherit; cursor: pointer; color: var(--muted);
+  }
+  nav button[aria-selected="true"] {
+    background: var(--panel); color: var(--text); border-color: var(--line);
+    border-bottom-color: var(--panel); font-weight: 600;
+  }
+  main { padding: 0 20px 40px; }
+  section[hidden] { display: none; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 0 8px 8px 8px;
+    padding: 18px; margin-bottom: 16px;
+  }
+  h2 { font-size: 14px; margin: 0 0 14px; font-weight: 650; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+  input, select, textarea {
+    font: inherit; padding: 7px 9px; border: 1px solid var(--line);
+    border-radius: 6px; background: #fff; color: var(--text); width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--accent); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  button.btn {
+    font: inherit; padding: 7px 15px; border-radius: 6px; border: 1px solid var(--line);
+    background: #fff; cursor: pointer;
+  }
+  button.btn:hover:not(:disabled) { border-color: #c3c9d2; background: #fafbfc; }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.btn:disabled { opacity: .45; cursor: not-allowed; }
+  .metrics { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 14px; }
+  .metric span { display: block; font-size: 12px; color: var(--muted); }
+  .metric strong { font-size: 21px; font-variant-numeric: tabular-nums; }
+  progress { width: 100%; height: 8px; border-radius: 6px; appearance: none; }
+  progress::-webkit-progress-bar { background: #eef1f5; border-radius: 6px; }
+  progress::-webkit-progress-value { background: var(--accent); border-radius: 6px; }
+  .log {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    background: #12161c; color: #d6dee8; border-radius: 8px;
+    height: 340px; overflow: auto; padding: 12px; white-space: pre-wrap; word-break: break-all;
+  }
+  .log div { display: flex; gap: 9px; }
+  .log time { color: #5f7085; flex: none; }
+  .log .t { flex: none; color: #7dd3fc; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: #fafbfc; }
+  tbody tr:hover { background: #fafbfc; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .tag { font-size: 11.5px; padding: 1px 7px; border-radius: 4px; background: #eef1f5; color: var(--muted); }
+  .tag.ok { background: #ecfdf3; color: var(--ok); }
+  .tag.warn { background: #fffbeb; color: var(--warn); }
+  .tag.bad { background: #fef2f2; color: var(--bad); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 11px 13px; font-size: 12.5px; }
+  .card b { display: block; font-size: 13px; margin-bottom: 3px; }
+  .card .step { color: var(--muted); margin-top: 5px; word-break: break-all; }
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .empty { padding: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+  .checks { display: grid; gap: 7px; }
+  .check { display: flex; gap: 10px; align-items: baseline; font-size: 13px; }
+  .check .mark { font-weight: 700; }
+  .check .mark.ok { color: var(--ok); }
+  .check .mark.bad { color: var(--bad); }
+  textarea.editor { font-family: var(--mono); font-size: 12.5px; min-height: 460px; resize: vertical; }
+  .pager { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 13px; }
+  #accounts-pager { flex-wrap: wrap; }
+  #accounts-pager[hidden] { display: none; }
+  #page-numbers { display: flex; flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  #page-numbers .btn { min-width: 36px; padding: 5px 9px; font-variant-numeric: tabular-nums; }
+  #page-numbers .btn[aria-current="page"] { background: var(--accent); color: var(--text); border-color: var(--text); opacity: 1; font-weight: 700; }
+  #account-export-feedback:empty { display: none; }
+  dialog {
+    border: 1px solid var(--line); border-radius: 10px; padding: 20px;
+    width: min(780px, 92vw); max-height: 88vh;
+  }
+  dialog::backdrop { background: rgba(15, 23, 42, .42); }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .dialog-head h2 { margin: 0; }
+  .cred {
+    background: #12161c; color: #d6dee8; padding: 12px; border-radius: 8px;
+    overflow: auto; max-height: 46vh; white-space: pre-wrap; word-break: break-all;
+    font-size: 12.5px; margin: 10px 0 0;
+  }
+  .form-error { color: var(--bad); font-size: 13px; margin: 8px 0; }
+  .ok-text { color: var(--ok); font-size: 13px; }
+</style>
+<link rel="stylesheet" href="/assets/theme.css?v=20261130-background-toggle-v1">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">R</div><div><strong>注册工作室</strong><small>每一个账号，都有迹可循</small></div></div>
+  <nav role="tablist" aria-label="主导航">
+    <button role="tab" data-tab="register" aria-selected="true"><span class="nav-icon" aria-hidden="true">▤</span>注册大厅</button>
+    <div class="nav-group" id="account-library-nav-group">
+      <button class="nav-group-toggle" id="account-library-toggle" type="button" aria-expanded="false" aria-controls="account-library-subnav"><span class="nav-icon" aria-hidden="true">▧</span><span class="nav-label">账号库</span><span class="nav-chevron" aria-hidden="true">⌄</span></button>
+      <div class="nav-submenu" id="account-library-subnav" hidden>
+        <button role="tab" data-tab="accounts" aria-selected="false"><span class="nav-icon" aria-hidden="true">○</span>FREE库</button>
+        <button role="tab" data-tab="plus-library" aria-selected="false"><span class="nav-icon" aria-hidden="true">✦</span>PLUS库</button>
+      </div>
+    </div>
+    <button role="tab" data-tab="sold-library" aria-selected="false"><span class="nav-icon" aria-hidden="true">✓</span>已售账号库</button>
+    <button role="tab" data-tab="one-stop" aria-selected="false"><span class="nav-icon" aria-hidden="true">◈</span>一条龙</button>
+    <button role="tab" data-tab="pool" aria-selected="false"><span class="nav-icon" aria-hidden="true">✉</span>邮箱池</button>
+    <button role="tab" data-tab="proxies" aria-selected="false"><span class="nav-icon" aria-hidden="true">⇄</span>代理池</button>
+    <button role="tab" data-tab="config" aria-selected="false"><span class="nav-icon" aria-hidden="true">⚙</span>运行配置</button>
+    <button role="tab" data-tab="traffic-audit" aria-selected="false"><span class="nav-icon" aria-hidden="true">⌁</span>流量审计</button>
+  </nav>
+  <div class="sidebar-footer"><span class="live-dot"></span>注册与账号管理工作台</div>
+</aside>
+<div class="workspace">
+<header class="topbar">
+  <div class="topbar-metrics"><span class="pill info" id="pill-cpu">CPU —</span><span class="pill info" id="pill-memory">内存 —</span></div>
+  <div class="current-location" role="status" aria-live="polite" aria-atomic="true"><strong id="current-page-name">注册大厅</strong></div>
+  <div class="topbar-tools"><span class="pill" id="pill-engine">引擎 —</span><span class="pill ok" id="pill-traffic-breaker">代理线路 正常</span><button class="btn" id="reset-traffic-breaker" type="button" hidden>流量补充后解除</button><span class="pill" id="pill-mailbox-code">邮箱接码 等待结果</span><span class="pill" id="pill-main-thread">主线程：空闲中</span><button class="pill" id="pill-background-thread" type="button" data-enabled="true" aria-pressed="true">副线程：空闲中</button><span class="avatar" aria-label="管理员">R</span></div>
+</header>
+<div id="page-heading-home"><div class="page-heading" id="workspace-heading">
+  <div><span class="eyebrow" id="page-eyebrow">REGISTRATION STUDIO</span><h1 id="page-title">注册大厅</h1><p id="page-subtitle">让每一步进度都看得见。</p></div>
+  <div class="hero-status" aria-label="邮箱、账号、注册效率与流量统计">
+    <article class="overview-card overview-mail" title="左侧是未使用主邮箱，右侧是未使用别名；自动注册会按物理邮箱交替使用主邮箱和别名，同一取件链接不会并发占用。是否能正常接码请看顶部“邮箱接码”状态">
+      <div class="overview-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="18" rx="4"/><path d="m5 9 11 9L27 9M6 24l7-7m13 7-7-7"/></svg></div>
+      <div class="overview-data"><span class="overview-label">邮箱库存</span><strong id="pill-pool">— + —</strong><small class="overview-note">未使用主邮箱 + 未使用别名</small></div>
+    </article>
+    <article class="overview-card overview-cdk" id="mailbox-cdk-overview-card" title="当前可用 CDK 数量">
+      <div class="overview-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 7h22v7a4 4 0 0 0 0 8v3H5v-3a4 4 0 0 0 0-8z"/><path d="M13 11v10m6-10v10"/></svg></div>
+      <div class="overview-data"><span class="overview-label">可用 CDK</span><strong id="mailbox-cdk-overview">—</strong></div>
+    </article>
+    <article class="overview-card overview-accounts">
+      <div class="overview-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="13" cy="11" r="5"/><path d="M3 27v-3a10 10 0 0 1 20 0v3M23 6a5 5 0 0 1 0 10m3 4c2 1 3 3 3 7"/></svg></div>
+      <div class="overview-data"><span class="overview-label">账号库</span><strong id="pill-accounts">—</strong><small class="overview-note">包含待补全记录，状态见账号库</small></div>
+    </article>
+    <article class="overview-card overview-duration is-empty" title="主线程开始注册后，按本批成功数量和实际经过时间动态估算每小时成功注册量">
+      <div class="overview-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="11"/><path d="M16 10v7l5 3M12 2h8m-4 0v4m9 1 3 3"/></svg></div>
+      <div class="overview-data"><span class="overview-label">注册效率</span><strong id="registration-hourly-estimate">—/H</strong><small class="overview-note" id="registration-hourly-note">开始注册后动态估算</small></div>
+    </article>
+    <article class="overview-card overview-traffic is-empty" title="按成功账号的完整代理协议 HTTP 正文流量记录计算；不等于代理商计费，不含 HTTP 头、TLS 和线路封装开销">
+      <div class="overview-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M10 26V5m-5 6 5-6 5 6M22 6v21m-5-6 5 6 5-6"/></svg></div>
+      <div class="overview-data"><span class="overview-label">平均流量</span><strong id="average-traffic">暂无记录</strong><small class="overview-note" id="average-traffic-note">代理正文估算 · 非代理商账单</small></div>
+    </article>
+  </div>
+</div></div>
+<main>
+  <!-- 注册 -->
+  <section id="tab-register">
+    <div id="wall-panel-storage" hidden></div>
+    <div class="panel" id="task-control-panel" role="group" aria-label="任务设置与操作">
+      <div class="grid">
+        <label class="field">注册数量模式
+          <select id="f-quantity-mode">
+            <option value="fixed">固定数量</option>
+            <option value="unlimited" selected>无限注册</option>
+          </select>
+        </label>
+        <label class="field field-disabled" id="f-total-field"><span id="f-total-label">注册数量</span>
+          <input id="f-total" type="text" value="无限" readonly data-fixed-value="1" aria-label="注册数量：无限">
+        </label>
+        <label class="field">同时办理（并发）
+          <input id="f-concurrency" type="number" min="1" max="300" value="100">
+        </label>
+      </div>
+      <div class="row registration-start-row">
+        <button class="btn primary" id="btn-start" type="button" data-action="start">开始注册</button>
+        <label class="registration-cdk-toggle" for="f-cdk-auto-refill">
+          <input id="f-cdk-auto-refill" type="checkbox" checked>
+          <span>CDK 自动补邮箱</span>
+        </label>
+        <label class="registration-reserve-control" for="f-mailbox-reserve-target" title="可用主邮箱与别名邮箱总数低于此值时触发 CDK 补邮箱">
+          <span>补邮箱阈值</span>
+          <input id="f-mailbox-reserve-target" type="number" min="1" max="100000" value="100" inputmode="numeric" aria-label="补邮箱阈值">
+        </label>
+      </div>
+      <p class="hint" id="start-hint"></p>
+    </div>
+
+    <div class="registration-view-switch" role="tablist" aria-label="注册界面视图"><button id="view-hall" aria-controls="hall-panel" role="tab" aria-selected="true">大厅视图</button><button id="view-log" aria-controls="log-panel" role="tab" aria-selected="false">日志视图</button></div>
+    <div class="panel pipeline-panel" id="hall-panel">
+      <div class="section-top"><div><h2>注册大厅</h2><p class="hint">上方一排并发窗口，人物在各窗口下方纵向排队办理。</p></div><div class="pipeline-legend"><span><i class="legend-dot"></i>排队</span><span><i class="legend-dot running"></i>办理中</span><span><i class="legend-dot success"></i>完成</span><span><i class="legend-dot failed"></i>需处理</span></div></div>
+      <div id="pipeline-lanes" aria-label="注册任务动画流水线"></div>
+    </div>
+    <div class="panel log-panel" id="log-panel" hidden>
+      <div class="log-panel-heading">
+        <h2>实时日志</h2>
+        <div class="log-source-switch" role="tablist" aria-label="日志来源">
+          <button type="button" role="tab" data-log-source="main" aria-selected="true">主日志</button>
+          <button type="button" role="tab" data-log-source="background" aria-selected="false">副日志</button>
+        </div>
+        <span aria-hidden="true"></span>
+      </div>
+      <div class="log" id="log-box"></div>
+    </div>
+    <div class="panel progress-panel" id="result-panel" role="group" aria-label="本轮办理进度与结果">
+      <div class="batch-progress-heading"><div class="batch-target"><span id="batch-target-label">目标</span> <strong id="m-total">1</strong><span>个</span></div><div id="pipeline-summary" class="pipeline-summary"></div><span id="progress-completion" class="progress-completion">已完成 0%</span></div>
+      <div id="progress" class="batch-progress-track" role="progressbar" aria-label="本轮办理进度" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" aria-valuetext="已完成 0%">
+        <span id="segment-success" class="progress-segment" data-outcome="success" aria-hidden="true"></span>
+        <span id="segment-failed" class="progress-segment" data-outcome="failed" aria-hidden="true"></span>
+        <span id="segment-skipped" class="progress-segment" data-outcome="skipped" aria-hidden="true"></span>
+        <span id="segment-cancelled" class="progress-segment" data-outcome="cancelled" aria-hidden="true"></span>
+        <span id="segment-pending" class="progress-segment" data-outcome="pending" aria-hidden="true"></span>
+      </div>
+      <ul class="batch-progress-legend" aria-label="各类结果数量及占目标比例">
+        <li data-outcome="success"><i aria-hidden="true"></i><span>成功</span><strong id="m-success">0</strong><span id="percent-success" class="outcome-percent">0%</span></li>
+        <li data-outcome="failed"><i aria-hidden="true"></i><span>失败</span><strong id="m-failed">0</strong><span id="percent-failed" class="outcome-percent">0%</span></li>
+        <li data-outcome="skipped"><i aria-hidden="true"></i><span>跳过</span><strong id="m-skipped">0</strong><span id="percent-skipped" class="outcome-percent">0%</span></li>
+        <li data-outcome="cancelled"><i aria-hidden="true"></i><span>取消</span><strong id="m-cancelled">0</strong><span id="percent-cancelled" class="outcome-percent">0%</span></li>
+        <li data-outcome="pending" id="outcome-pending" hidden><i aria-hidden="true"></i><span>副线程补全</span><strong id="m-pending">0</strong><span id="percent-pending" class="outcome-percent">0%</span></li>
+      </ul>
+      <details class="task-details"><summary>查看任务明细与失败原因</summary><div class="cards" id="task-cards" style="margin-top:14px"></div><p class="empty" id="tasks-empty">还没有运行中的任务。</p></details>
+    </div>
+
+
+  </section>
+
+  <!-- 账号 -->
+  <section id="tab-accounts" hidden>
+    <div class="panel">
+      <h2>账号列表</h2>
+      <div class="account-search-row">
+        <label class="field account-search-field">
+          <span class="account-search-label">搜索 <small>单行：模糊搜索邮箱或 account_id；多行：每行一个完整邮箱，最多 500 个</small></span>
+          <textarea id="q-accounts" rows="3" maxlength="200000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="单行输入邮箱或 account_id&#10;或每行粘贴一个完整邮箱进行批量精准搜索（最多 500 个）"></textarea>
+        </label>
+        <button class="btn" id="btn-query" type="button">搜索</button>
+        <div id="account-task-progress" class="account-task-progress" role="status" aria-live="polite" hidden>
+          <div class="account-task-progress-head"><strong id="account-task-progress-title">检测任务</strong><span id="account-task-progress-count">0 / 0 · 0%</span></div>
+          <div class="account-task-progress-track" aria-hidden="true"><i id="account-task-progress-bar"></i></div>
+          <p id="account-task-progress-detail">等待任务开始</p>
+        </div>
+        <p id="account-export-feedback" class="account-health-hint account-search-feedback" aria-live="polite">筛选条件不会自动查询；设置完成后请点击“查询”。智能测试、检测优惠、检测套餐、导出和删除均处理当前筛选的全部结果。</p>
+      </div>
+      <div class="account-filter-bar" aria-label="账号筛选条件">
+        <label>注册状态<select id="account-registration-filter"><option value="">全部</option><option value="complete">注册完成</option><option value="pending">副线程补全中</option></select></label>
+        <label>健康状态<select id="account-health-filter"><option value="">全部</option><option value="alive">检测正常</option><option value="limited">限流</option><option value="invalid">失效</option><option value="reauth_required">AT失效 / 需重登</option><option value="error">异常</option><option value="unknown">未检测</option></select></label>
+        <label>注册时间<select id="account-age-filter"><option value="">全部</option><option value="older_than_3d" data-account-age="older_than_3d">超过3天</option></select></label>
+        <label class="account-date-filter-label"><span>注册日期</span><span class="account-date-filter-control"><select id="account-date-filter" aria-label="按上海时间注册日期筛选" disabled><option value="">打开账号库后加载日期</option></select><span id="account-date-count" class="account-date-count" aria-live="polite" hidden></span></span></label>
+        <label>优惠状态<select id="account-offer-filter"><option value="">全部</option><option value="eligible">0元</option><option value="discount">半价</option><option value="ineligible">无优惠</option><option value="pending">待检测</option></select></label>
+        <label title="优先按实测出口国家分组；出口未测时使用注册时保存的 B2Proxy 国家。">国家分组<select id="account-exit-country-filter"><option value="">全部</option></select></label>
+        <button class="btn account-filter-offer" id="btn-account-filter-query" type="button">查询</button>
+        <strong id="account-query-feedback" class="account-query-feedback" role="status" aria-live="polite">设置筛选后点击“查询”</strong>
+      </div>
+      <div class="account-filter-actions">
+        <label class="account-export-format">导出格式<select id="account-export-format"><option value="at">仅导出 AT</option><option value="security">账号 + 密码 + 2FA</option><option value="auth_json">Sub2API JSON</option><option value="full_session">完整会话 JSON（AT + SC + 设备资料）</option></select></label>
+        <button class="btn primary" id="btn-account-export" type="button" disabled>导出账号</button>
+        <button class="btn" id="btn-account-session-import" type="button">导入完整会话</button>
+        <button class="btn account-filter-offer" id="btn-account-token-check" type="button" hidden disabled>测 AT</button>
+        <button class="btn account-filter-offer" id="btn-account-offer-check" type="button" disabled>检测优惠</button>
+        <button class="btn account-filter-offer" id="btn-account-health-check" type="button" hidden disabled>测活</button>
+        <button class="btn account-filter-offer" id="btn-account-combined-check" type="button" disabled>智能测试</button>
+        <button class="btn account-filter-offer" id="btn-account-plan-check" type="button" disabled>检测套餐</button>
+        <button class="btn danger" id="btn-account-delete-filtered" type="button" disabled>删除筛选账号</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div id="accounts-wrap">
+        <p class="empty">请选择上方筛选条件后点击“查询”，或输入邮箱 / account_id 后点击“搜索”。</p>
+      </div>
+      <div class="pager" id="accounts-pager" hidden>
+        <div id="page-numbers" role="group" aria-label="选择账号列表页码"></div>
+        <button class="btn" id="page-prev">上一页</button>
+        <span id="page-info"></span>
+        <button class="btn" id="page-next">下一页</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-one-stop" hidden>
+    <div class="panel platform-checkout-panel">
+      <div class="section-top"><h2>一条龙 肉包子 <a href="https://saobao.lol/" target="_blank" rel="noopener noreferrer">https://saobao.lol</a></h2></div>
+      <div class="platform-checkout-form">
+        <label>平台 CDK<input id="platform-checkout-cdk" type="text" placeholder="输入平台 CDK" autocomplete="off" spellcheck="false"></label>
+        <label>平台并发<input id="platform-checkout-concurrency" type="number" min="1" max="200" value="200"></label>
+      </div>
+      <div class="platform-checkout-market" aria-label="肉包子渠道状态">
+        <div><span>可用点数</span><strong id="platform-checkout-points">—</strong><small id="platform-checkout-reserved">预占 —</small></div>
+        <div><span>GoPay 渠道价格</span><strong id="platform-checkout-price">—</strong><small>每个成功任务</small></div>
+        <div><span>支付池可用数</span><strong id="platform-checkout-payment-pool">—</strong><small id="platform-checkout-payment-state">等待验证</small></div>
+        <label class="platform-checkout-option"><input id="platform-checkout-auto-payment" type="checkbox" checked disabled><span><strong>自动代付 GoPay</strong><small>提链成功后自动送支付</small></span></label>
+        <label class="platform-checkout-option"><input id="platform-checkout-auto-retry" type="checkbox" checked disabled><span><strong>失败自动重试</strong><small>按肉包子当前服务策略执行</small></span></label>
+      </div>
+      <div class="account-filter-bar platform-checkout-filter-bar" aria-label="一条龙账号筛选条件">
+        <label>注册状态<select id="platform-checkout-registration-filter"><option value="">全部</option><option value="complete">注册完成</option><option value="pending">副线程补全中</option></select></label>
+        <label>健康状态<select id="platform-checkout-health-filter"><option value="">全部</option><option value="alive">检测正常</option><option value="limited">限流</option><option value="invalid">失效</option><option value="reauth_required">AT失效 / 需重登</option><option value="error">异常</option><option value="unknown">未检测</option></select></label>
+        <label>注册时间<select id="platform-checkout-age-filter"><option value="">全部</option><option value="older_than_3d">超过3天</option></select></label>
+        <label>注册日期<select id="platform-checkout-date-filter"><option value="">全部日期</option></select></label>
+        <label>优惠状态<select id="platform-checkout-offer-filter"><option value="">全部</option><option value="eligible">0元</option><option value="discount">半价</option><option value="ineligible">无优惠</option><option value="pending">待检测</option></select></label>
+        <label>国家分组<select id="platform-checkout-country-filter"><option value="">全部</option><option value="PH">菲律宾</option><option value="IN">印度</option><option value="JP">日本</option><option value="VN">越南</option><option value="ID">印度尼西亚</option><option value="UNKNOWN">未记录</option></select></label>
+        <button class="btn account-filter-offer" id="platform-checkout-query" type="button">查询</button>
+        <strong id="platform-checkout-query-feedback" class="account-query-feedback" role="status" aria-live="polite">设置筛选后点击“查询”</strong>
+      </div>
+      <div class="platform-checkout-actions"><button class="btn" id="platform-checkout-save" type="button">保存并验证</button><button class="btn primary" id="platform-checkout-start" type="button">开始提链支付</button><button class="btn" id="platform-checkout-resume" type="button">继续查询原任务</button><button class="btn danger" id="platform-checkout-stop" type="button">停止</button><span id="platform-checkout-message" role="status" aria-live="polite"></span></div>
+      <div class="platform-checkout-stats" id="platform-checkout-stats"></div>
+      <div class="platform-checkout-progress"><span id="platform-checkout-stage">等待开始</span><span id="platform-checkout-progress">0 / 0</span></div>
+      <div class="platform-checkout-results" id="platform-checkout-results"><p class="empty">尚无本批结果。</p></div>
+    </div>
+  </section>
+
+  <!-- 邮箱池 -->
+  <section id="tab-pool" hidden>
+    <div class="panel mailbox-list-panel">
+      <div class="section-top mailbox-list-heading"><div><h2>邮箱列表</h2><p class="hint">只检测当前可用且没用过的邮箱；失效后先用原 CDK 售后换新并复检，确认不能换新才标记永久不可用。</p></div><div class="mailbox-toolbar"><label class="mailbox-cdk-toggle"><input id="mailbox-cdk-enabled" type="checkbox">CDK补邮箱</label><button class="btn" id="btn-mailbox-cdk" type="button">CDK添加</button><span id="mailbox-cdk-toolbar-status" class="hint"></span><button class="btn primary" id="btn-mailbox-check" type="button">检测未使用邮箱</button><button class="btn" id="btn-mailbox-export-unavailable" type="button">导出不可用</button><button class="btn danger" id="btn-mailbox-delete-unavailable" type="button">删除不可用</button><button class="btn" id="btn-pool">刷新</button><button class="btn primary" id="btn-import-mailboxes">导入邮箱</button></div></div>
+      <div class="mailbox-overview" id="pool-metrics"></div>
+      <div class="mailbox-check-summary" id="mailbox-check-summary" hidden></div>
+      <p class="form-error" id="pool-error" role="alert" hidden></p>
+      <div class="mailbox-filters"><input id="mailbox-search" type="search" aria-label="搜索 iCloud 邮箱" placeholder="搜索邮箱、状态或失败原因"><span id="mailbox-count" class="mailbox-count"></span></div>
+      <div id="mailbox-status-filters" class="account-status-filters mailbox-status-filters" role="group" aria-label="按邮箱状态筛选">
+        <button class="account-status-btn" type="button" data-mailbox-state="all" aria-pressed="false"><span>全部历史</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="available" aria-pressed="true"><span>可用未使用</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="used" aria-pressed="false"><span>已使用</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="in_use" aria-pressed="false"><span>占用中</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="unavailable" aria-pressed="false"><span>凭据失效 / 停用</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="failed" aria-pressed="false"><span>失败记录</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="check_usable" aria-pressed="false"><span>检测可用</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="check_unavailable" aria-pressed="false"><span>永久不可用</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="check_repairing" aria-pressed="false"><span>待换新</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="check_temporary" aria-pressed="false"><span>暂时异常</span><strong class="status-count">—</strong></button>
+        <button class="account-status-btn" type="button" data-mailbox-state="check_unchecked" aria-pressed="false"><span>未检测</span><strong class="status-count">—</strong></button>
+      </div>
+      <p class="mailbox-filter-note hint">默认只显示可用且没用过的地址；“全部历史”保留账号重登、验证码和审计所需的邮箱凭据。</p>
+      <div id="mailbox-providers"><p class="empty">加载中…</p></div>
+      <div class="pager" id="mailbox-pager" hidden><button class="btn" id="mailbox-prev">上一页</button><span id="mailbox-page"></span><button class="btn" id="mailbox-next">下一页</button></div>
+    </div>
+  </section>
+
+  <!-- 代理池 -->
+  <section id="tab-proxies" hidden>
+    <div class="panel">
+      <h2>代理池</h2>
+      <div class="metrics" id="proxy-metrics"></div>
+      <div class="grid">
+        <label class="field">启用代理
+          <select id="proxy-enabled">
+            <option value="1">启用</option>
+            <option value="0">关闭（直连）</option>
+          </select>
+        </label>
+        <label class="field">代理供应商
+          <input value="B2Proxy" readonly aria-label="唯一代理供应商 B2Proxy">
+        </label>
+        <label class="field">代理分组
+          <select id="proxy-country"><option value="">请选择代理分组</option></select>
+          <small class="hint">B2Proxy 固定使用指定国家池模式</small>
+        </label>
+      </div>
+      <div class="proxy-traffic-api-card" id="proxy-b2-config-card">
+        <div><strong>B2Proxy 子账号一键建组</strong><span class="hint">菲律宾 / 印度 / 日本 / 越南 / 印度尼西亚，各 10,000 条</span></div>
+        <div class="grid">
+          <label class="field">B2Proxy 子账号
+            <input id="proxy-b2-subaccount" autocomplete="off" placeholder="子账号用户名，不是后台主账号">
+          </label>
+          <label class="field">B2Proxy 子账号密码
+            <input id="proxy-b2-password" type="password" autocomplete="new-password" placeholder="子账号的代理认证密码">
+          </label>
+          <label class="field">粘性会话时长
+            <select id="proxy-b2-session-minutes"><option value="30">30 分钟（推荐）</option><option value="60">60 分钟</option><option value="120">120 分钟</option><option value="180">180 分钟</option></select>
+          </label>
+        </div>
+        <details>
+          <summary>代理主机设置（默认使用 B2Proxy 官方主机）</summary>
+          <div class="grid">
+            <label class="field">代理主机
+              <input id="proxy-b2-hostname" autocomplete="off" value="us.rrp.bestgo.work" placeholder="us.rrp.bestgo.work">
+            </label>
+            <label class="field">HTTP 端口
+              <input id="proxy-b2-port" type="number" min="1" max="65535" step="1" value="10000" inputmode="numeric">
+            </label>
+          </div>
+        </details>
+        <p class="hint">系统会先用子账号并行验证 PH、IN、JP、VN、ID 五个真实出口；全部匹配后才备份并替换旧代理。任一国家验证失败，原来的代理文件不会改动。每个注册任务使用独立粘性会话，避免注册过程中换 IP。</p>
+        <div class="row"><button class="btn primary" id="btn-proxy-b2-replace" type="button">验证并替换为 B2（50,000 条）</button><span class="hint" id="proxy-b2-result"></span></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btn-proxy-refresh">刷新</button>
+        <button class="btn" id="btn-import-proxies">手工导入代理列表</button>
+        <button class="btn" id="btn-proxy-save">保存设置</button>
+        <button class="btn" id="btn-proxy-clear">清空代理</button>
+        <span class="hint" id="proxy-hint"></span>
+      </div>
+      <p class="hint">
+        B2Proxy 国家组会从私有元数据读取，识别结果会同步浏览器指纹的时区与语言。
+      </p>
+    </div>
+    <div class="panel">
+      <h2>代理分组</h2>
+      <div id="proxy-list"><p class="empty">加载中…</p></div>
+    </div>
+  </section>
+
+  <!-- PLUS 库：列表只展示公开状态；仅在用户点击复制时按稳定键读取一条凭据 -->
+  <section id="tab-plus-library" hidden>
+    <div class="plus-library-stats" aria-label="PLUS库统计">
+      <article><span>PLUS库总数</span><strong id="plus-library-total">0</strong><small>去重后的账号</small></article>
+      <article><span>历史收录</span><strong id="plus-library-checkout">0</strong><small>旧账号库迁移记录</small></article>
+      <article><span>已确认 PLUS</span><strong id="plus-library-confirmed">0</strong><small>账号套餐明确为 PLUS</small></article>
+      <article><span>双重来源</span><strong id="plus-library-both">0</strong><small>历史收录且套餐已确认</small></article>
+    </div>
+    <div class="panel plus-library-panel">
+      <div class="section-top plus-library-head">
+        <div><h2>PLUS账号列表</h2><p class="hint">确认 PLUS 后会自动从 FREE 库移入这里；“全测套餐”覆盖整个 PLUS 库，行内按钮只作用于当前账号。</p></div>
+        <span class="pill" id="plus-library-count">0 个账号</span>
+      </div>
+      <div class="plus-library-toolbar">
+        <form id="plus-library-search-form"><input id="plus-library-search" maxlength="320" placeholder="搜索邮箱"><button class="btn" type="submit">搜索</button></form>
+        <div class="plus-library-toolbar-actions">
+          <span class="hint" id="plus-library-selected-count">已选 0 个</span>
+          <span class="hint" id="plus-library-plan-status" aria-live="polite"></span>
+          <button class="btn" id="plus-library-export-at" type="button" disabled>导出AT</button>
+          <button class="btn" id="plus-library-export-security" type="button" disabled>导出账号+密码+2FA</button>
+          <button class="btn" id="plus-library-plan-check" type="button">全测套餐</button>
+          <button class="btn" id="plus-library-refresh" type="button">刷新</button>
+        </div>
+      </div>
+      <div class="plus-library-table-wrap">
+        <table class="plus-library-table">
+          <thead><tr><th><input id="plus-library-select-page" type="checkbox" aria-label="勾选本页全部账号"></th><th>序号</th><th>邮箱</th><th>入库来源</th><th>账号状态</th><th>注册时间</th><th>PLUS入库时间</th><th>5H</th><th>7D</th><th>刷新时间</th><th>操作</th></tr></thead>
+          <tbody id="plus-library-rows"><tr><td colspan="11" class="empty">正在读取 PLUS 库…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="plus-library-pager"><span id="plus-library-page-info">第 1 页</span><div><button class="btn" id="plus-library-prev" type="button">上一页</button><button class="btn" id="plus-library-next" type="button">下一页</button></div></div>
+      <p class="form-error" id="plus-library-error" hidden></p>
+    </div>
+  </section>
+
+  <!-- 已售账号库：只改变归档状态，不删除账号凭据 -->
+  <section id="tab-sold-library" hidden>
+    <div class="panel plus-library-panel sold-library-panel">
+      <div class="section-top plus-library-head">
+        <div><h2>已售出的账号库</h2><p class="hint">从 PLUS 库手工加入；账号凭据仍保留，可勾选后导出。</p></div>
+        <span class="pill" id="sold-library-count">0 个账号</span>
+      </div>
+      <div class="plus-library-toolbar">
+        <form id="sold-library-search-form"><input id="sold-library-search" maxlength="320" placeholder="搜索邮箱"><button class="btn" type="submit">搜索</button></form>
+        <div class="plus-library-toolbar-actions">
+          <span class="hint" id="sold-library-selected-count">已选 0 个</span>
+          <button class="btn" id="sold-library-export-at" type="button" disabled>导出AT</button>
+          <button class="btn" id="sold-library-export-security" type="button" disabled>导出账号+密码+2FA</button>
+          <button class="btn" id="sold-library-refresh" type="button">刷新</button>
+        </div>
+      </div>
+      <div class="plus-library-table-wrap">
+        <table class="plus-library-table sold-library-table">
+          <thead><tr><th><input id="sold-library-select-page" type="checkbox" aria-label="勾选本页全部账号"></th><th>序号</th><th>邮箱</th><th>账号状态</th><th>注册时间</th><th>已售时间</th><th>5H</th><th>7D</th><th>刷新时间</th><th>操作</th></tr></thead>
+          <tbody id="sold-library-rows"><tr><td colspan="10" class="empty">正在读取已售账号库…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="plus-library-pager"><span id="sold-library-page-info">第 1 页</span><div><button class="btn" id="sold-library-prev" type="button">上一页</button><button class="btn" id="sold-library-next" type="button">下一页</button></div></div>
+      <p class="form-error" id="sold-library-error" hidden></p>
+    </div>
+  </section>
+
+  <!-- 配置 -->
+  <section id="tab-config" hidden>
+    <div class="panel">
+      <h2>运行环境自检</h2>
+      <div class="checks" id="preflight"><p class="empty">检测中…</p></div>
+      <div class="row"><button class="btn" id="btn-preflight">重新检测</button></div>
+    </div>
+    <div class="panel" id="adaptive-concurrency-panel">
+      <div class="adaptive-config-heading"><div><h2>检测自适应并发</h2><p class="hint">分别控制批量测优惠和智能测试；单账号固定并发 1，当前任务不被强制改速。</p></div><span class="pill">下次任务生效</span></div>
+      <div class="adaptive-range-grid">
+        <section class="adaptive-range-card"><h3>测优惠</h3><div class="adaptive-range-fields">
+          <label class="field" title="批量优惠检测启动并发，也是普通降速下限">最低<input id="adaptive-min-concurrency" type="number" min="1" max="4096" step="1" required></label>
+          <label class="field" title="优惠检测在资源与网络稳定时允许达到的最高并发">最高<input id="adaptive-max-concurrency" type="number" min="1" max="4096" step="1" required></label>
+        </div></section>
+        <section class="adaptive-range-card"><h3>智能测试</h3><div class="adaptive-range-fields">
+          <label class="field" title="第1步按此并发启动；第2步先用最多64个重登工位探路，再根据结果逐步加速">最低<input id="adaptive-smart-min-concurrency" type="number" min="1" max="4096" step="1" required></label>
+          <label class="field" title="智能测试在资源与网络稳定时允许达到的最高并发">最高<input id="adaptive-smart-max-concurrency" type="number" min="1" max="4096" step="1" required></label>
+        </div></section>
+      </div>
+      <details class="adaptive-advanced">
+        <summary>调速细节（两种检测共用）</summary>
+        <div class="adaptive-detail-grid">
+          <label class="field" title="每次满足升速条件时只增加多少个工位">升速步长<input id="adaptive-growth-step" type="number" min="1" max="500" step="1" required></label>
+          <label class="field" title="读取一次服务器 CPU 和内存使用率的频率">资源采样（ms）<input id="adaptive-sample-interval" type="number" min="250" max="10000" step="1" required></label>
+          <label class="field" title="两次自动升速之间至少等待多久">升速间隔（ms）<input id="adaptive-growth-interval" type="number" min="500" max="60000" step="1" required></label>
+          <label class="field" title="累计多少个网络结果后评估 429、超时和上游失败率">反馈窗口<input id="adaptive-feedback-window" type="number" min="8" max="512" step="1" required></label>
+          <label class="field" title="CPU 低于此值才允许升速；90% 固定保护线仍保留">CPU 升速线（%）<input id="adaptive-cpu-limit" type="number" min="10" max="89" step="0.1" required></label>
+          <label class="field" title="内存低于此值才允许升速；高内存保护线仍保留">内存升速线（%）<input id="adaptive-memory-limit" type="number" min="10" max="83" step="0.1" required></label>
+        </div>
+      </details>
+      <p class="hint adaptive-safety-note">429、代理流量熔断和极端内存保护仍可把并发降到下限以下，避免把账号或服务器压坏。</p>
+      <div class="row">
+        <button class="btn primary" id="btn-save-adaptive-config" type="button">保存自适应并发</button>
+        <button class="btn" id="btn-reset-adaptive-config" type="button">恢复推荐值</button>
+        <span class="hint" id="adaptive-config-hint"></span>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>引擎配置（config.yaml）</h2>
+      <p class="hint">
+        邮箱池凭据填在 <code>mail.providers[].mailboxes</code>，格式
+        <code>email----password----client_id----refresh_token</code>。
+        保存前会校验 YAML 语法。
+      </p>
+      <textarea class="editor" id="config-text" spellcheck="false"></textarea>
+      <div class="row">
+        <button class="btn primary" id="btn-save-config">保存配置</button>
+        <button class="btn" id="btn-reload-config">重新载入</button>
+        <span class="hint" id="config-hint"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 流量审计：只显示固定功能分类与汇总数字，不返回 URL、代理或凭据 -->
+  <section id="tab-traffic-audit" hidden>
+    <div class="traffic-audit-note">
+      <strong>统计口径：</strong>本页只计算程序可观测的 HTTP 请求/响应正文，用来定位哪个功能在消耗 B2Proxy 流量。HTTP 头、TLS、代理封装、连接握手和外部浏览器页面流量不在内部统计内，因此不等同 B2Proxy 后台账单。
+    </div>
+
+    <div class="traffic-internal-heading"><h2>程序内部统计</h2><p class="hint">用于定位代理消耗，不等同供应商账单。</p></div>
+    <div class="traffic-summary" id="traffic-summary" aria-live="polite">
+      <div class="traffic-summary-card"><span>代理正文</span><strong>加载中…</strong></div>
+    </div>
+
+    <div class="panel traffic-table-panel">
+      <div class="section-top traffic-audit-heading">
+        <div><h2>功能路由与流量</h2><p class="hint" id="traffic-audit-period">正在读取统计…</p></div>
+        <div class="traffic-toolbar">
+          <label class="traffic-auto-refresh"><input id="traffic-auto-refresh" type="checkbox" checked>每 5 秒刷新</label>
+          <button class="btn" id="btn-traffic-refresh" type="button">立即刷新</button>
+          <button class="btn" id="btn-traffic-reset" type="button">清空本程序统计</button>
+        </div>
+      </div>
+      <div id="traffic-warnings" class="traffic-warnings" hidden></div>
+      <div class="traffic-table-wrap">
+        <table class="traffic-table">
+          <thead><tr><th>功能</th><th>当前路由</th><th>请求</th><th>上行</th><th>下行</th><th>合计</th><th>失败</th><th>最近活动</th></tr></thead>
+          <tbody id="traffic-feature-rows"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="traffic-bottom-grid">
+      <div class="panel traffic-settings-panel">
+        <div class="section-top"><div><h2>代理与省流设置</h2><p class="hint">保存后对新请求和新任务生效。</p></div><span class="pill" id="traffic-proxy-state">读取中</span></div>
+        <div class="grid traffic-settings-grid">
+          <label class="field">注册类请求路由
+            <select id="traffic-proxy-enabled"><option value="1">使用代理</option><option value="0">直连</option></select>
+          </label>
+          <label class="field">出口国家
+            <input id="traffic-proxy-country" maxlength="2" placeholder="PH">
+          </label>
+          <label class="field">省流模式
+            <select id="traffic-economy-mode"><option value="1">开启（推荐）</option><option value="0">关闭</option></select>
+          </label>
+          <label class="field">代理失败重试预算
+            <input id="traffic-proxy-retries" type="number" min="0" max="10" value="2">
+          </label>
+        </div>
+        <div class="row"><button class="btn primary" id="btn-traffic-save" type="button">保存流量设置</button><span class="hint" id="traffic-settings-hint"></span></div>
+        <p class="hint">代理固定使用 B2Proxy 指定国家池；连续线路拒绝仍会触发本地熔断，避免失败重试持续消耗流量。</p>
+      </div>
+
+      <div class="panel traffic-diagnosis-panel">
+        <h2>代理流量异常排查</h2>
+        <div id="traffic-diagnosis" class="traffic-diagnosis"><p class="empty">读取统计后生成建议…</p></div>
+        <p class="hint">如果代理商账单明显高于本页数字，优先检查外部浏览器页面流量、失败重试、长连接/TLS 开销，以及代理商采用的计费口径。</p>
+      </div>
+    </div>
+    <p class="form-error" id="traffic-audit-error" role="alert" hidden></p>
+  </section>
+</main>
+</div>
+
+<dialog id="mailbox-import-dialog">
+  <div class="dialog-head">
+    <h2>导入邮箱</h2>
+    <button class="btn" data-close-dialog aria-label="关闭">关闭</button>
+  </div>
+  <div class="grid">
+    <label class="field">邮箱类型
+      <select id="mb-provider">
+        <option value="icloud_api">iCloud 取件链接（email----URL）</option>
+      </select>
+    </label>
+  </div>
+  <label class="field" style="margin-top:12px">
+    每行一条，直接粘贴即可
+    <textarea id="mb-text" rows="10" spellcheck="false" placeholder="haw-charm-0v@icloud.com----https://card-redeem.example.online/api/mailbox/xxxx"></textarea>
+  </label>
+  <p class="hint" id="mb-hint">会自动跳过重复邮箱和格式错误的行。</p>
+  <p class="form-error" id="mb-error" role="alert" hidden></p>
+  <div class="row">
+    <button class="btn primary" id="mb-submit">导入</button>
+    <span class="hint" id="mb-result"></span>
+  </div>
+</dialog>
+
+<dialog id="mailbox-cdk-dialog" class="mailbox-cdk-dialog" aria-labelledby="mailbox-cdk-title">
+  <div class="dialog-head">
+    <div><span class="dialog-kicker">邮箱池自动补充</span><h2 id="mailbox-cdk-title">添加 CDK</h2></div>
+    <button class="btn" type="button" data-close-dialog>关闭</button>
+  </div>
+  <label class="field">每行一张 CDK
+    <textarea id="mailbox-cdk-codes" rows="8" spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></textarea>
+  </label>
+  <p class="hint">保存后会安全保留卡密。勾选注册区的“CDK 自动补邮箱”后，独立线程只在可用库存低于设定值时直连提取；每次处理一张卡密并重新核对库存。</p>
+  <div id="mailbox-cdk-stats" class="mailbox-cdk-stats"></div>
+  <p id="mailbox-cdk-error" class="form-error" role="alert" hidden></p>
+  <p id="mailbox-cdk-result" class="hint" role="status"></p>
+  <div class="row"><button id="mailbox-cdk-save" class="btn primary" type="button">保存 CDK</button></div>
+</dialog>
+
+<dialog id="proxy-import-dialog">
+  <div class="dialog-head">
+    <h2>导入代理</h2>
+    <button class="btn" data-close-dialog aria-label="关闭">关闭</button>
+  </div>
+  <div class="grid">
+    <label class="field">供应商
+      <input value="B2Proxy 动态住宅" readonly>
+    </label>
+    <label class="field">协议
+      <select id="px-protocol"><option value="http">HTTP</option><option value="socks5h">SOCKS5</option></select>
+    </label>
+    <label class="field" id="px-country-field">国家代码
+      <input id="px-country" maxlength="2" placeholder="例如 IN / PH" autocomplete="off">
+    </label>
+    <label class="field" id="px-session-field">会话方式
+      <select id="px-session-type"><option value="sticky">粘性会话（注册必需）</option></select>
+    </label>
+  </div>
+  <label class="field">
+    B2Proxy 导出列表
+    <textarea id="px-text" rows="10" spellcheck="false" placeholder="host:port:username:password&#10;或直接粘贴 B2Proxy 导出的 TXT / CSV"></textarea>
+  </label>
+  <p class="hint" id="px-hint">
+    在 B2Proxy 后台选择同一国家与“粘性会话”，生成数量至少等于注册并发，再粘贴 Host、Port、Username、Password 列表。账号密码只写入服务器私有代理文件，查询接口不会返回明文。
+  </p>
+  <p class="form-error" id="px-error" role="alert" hidden></p>
+  <div class="row">
+    <button class="btn primary" id="px-submit">导入</button>
+    <span class="hint" id="px-result"></span>
+  </div>
+</dialog>
+
+<dialog id="cred-dialog">
+  <div class="dialog-head">
+    <h2 id="cred-title">账号凭据</h2>
+    <button class="btn" id="cred-close">关闭</button>
+  </div>
+  <p class="hint">明文显示，仅本机可见。复制后请妥善保管。</p>
+  <pre class="cred mono" id="cred-body"></pre>
+  <div class="row">
+    <button class="btn primary" id="cred-copy">复制全部</button>
+  </div>
+</dialog>
+
+<dialog id="account-profile-dialog" class="account-profile-dialog" aria-labelledby="profile-dialog-title">
+  <div class="dialog-head"><div><span class="dialog-kicker">继续原账号注册</span><h2 id="profile-dialog-title">批量生成账号测试资料</h2></div><button class="btn" type="button" data-close-dialog>关闭</button></div>
+  <form id="account-profile-form">
+    <p id="profile-target-summary" class="hint">正在统计所有需要补全资料的账号…</p>
+    <p id="profile-error" class="form-error" role="alert" hidden></p>
+    <div class="row"><button id="profile-save" class="btn primary" type="submit" disabled>生成并保存全部测试资料</button></div>
+  </form>
+</dialog>
+
+<dialog id="account-export-dialog" class="account-export-dialog" aria-labelledby="account-export-dialog-title">
+  <div class="dialog-head">
+    <div><span class="dialog-kicker">当前筛选全部结果</span><h2 id="account-export-dialog-title">分组导出账号</h2></div>
+    <button class="btn" type="button" data-close-dialog>关闭</button>
+  </div>
+  <form id="account-export-form">
+    <p id="account-export-summary" class="hint"></p>
+    <label class="field">每个文件邮箱数量
+      <input id="account-export-group-size" type="number" min="1" step="1" inputmode="numeric" required>
+      <small class="hint">按上面的导出格式，每组直接下载一个文件，不打包 ZIP；浏览器如提示允许多个下载，请选择允许。</small>
+    </label>
+    <div id="account-export-preview" class="account-export-preview" aria-live="polite"></div>
+    <p id="account-export-dialog-error" class="form-error" role="alert" hidden></p>
+    <div class="row"><button id="account-export-submit" class="btn primary" type="submit">开始导出</button><button class="btn" type="button" data-close-dialog>取消</button></div>
+  </form>
+</dialog>
+
+<dialog id="account-session-import-dialog" class="account-session-import-dialog" aria-labelledby="account-session-import-title">
+  <div class="dialog-head">
+    <div><span class="dialog-kicker">AT + Session/Cookie + 设备资料</span><h2 id="account-session-import-title">导入完整会话 JSON</h2></div>
+    <button class="btn" type="button" data-close-dialog>关闭</button>
+  </div>
+  <p class="hint">支持单个 JSON 对象、数组，或 <code>{"accounts":[...]}</code>。系统先检测 AT、Session/Cookie 和设备资料，全部通过后才允许整批写入；检测结果和日志不会显示任何 Token 或 Cookie。</p>
+  <label class="field account-session-file">选择 JSON 文件（也可以直接粘贴）
+    <input id="account-session-import-file" type="file" accept="application/json,.json">
+  </label>
+  <label class="field">完整会话 JSON
+    <textarea id="account-session-import-text" rows="12" spellcheck="false" autocomplete="off" placeholder='{"email":"name@example.com","access_token":"...","session_token":"...","device":{"device_id":"...","user_agent":"..."}}'></textarea>
+  </label>
+  <div id="account-session-import-summary" class="account-session-import-summary" aria-live="polite">尚未检测</div>
+  <div id="account-session-import-diagnostics" class="account-session-import-diagnostics"></div>
+  <p id="account-session-import-error" class="form-error" role="alert" hidden></p>
+  <div class="row">
+    <button id="account-session-import-check" class="btn" type="button">检测 AT + SC + 资料</button>
+    <button id="account-session-import-submit" class="btn primary" type="button" disabled>确认导入</button>
+  </div>
+</dialog>
+
+<dialog id="mail-message-dialog"><div class="dialog-head"><h2 id="mail-message-title">邮箱邮件</h2><button class="btn" data-close-dialog>关闭</button></div><p id="mail-message-note" class="hint"></p><div class="row"><button class="btn" id="mail-message-refresh">刷新邮件</button></div><div id="mail-message-body" style="margin-top:18px"></div></dialog>
+<script src="/assets/account-check-progress.js?v=20261202-offer-progress"></script>
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+let logSeq = 0;
+let activeLogSource = "main";
+let registrationLogViewActive = false;
+let logRefreshBusy = false;
+const LOG_DOM_LIMIT = 800;
+let currentTab = "register";
+let accountPage = 1;
+let accountStatus = "", accountRegistrationStatus = "", accountRegisteredAge = "", accountRegisteredDate = "", accountOfferStatus = "", accountExitCountry = "", accountRequestSequence = 0;
+let accountAppliedMode = "filters", accountAppliedParams = null;
+let accountRequestController = null, accountFilteredTotal = 0, accountFiltersDirty = true;
+let accountDateRequestController = null, accountDateRequestSequence = 0;
+let accountDateOptionsKey = "", accountDateOptionsLoadedAt = 0;
+const ACCOUNT_QUERY_TIMEOUT_MS = 15000;
+const POOL_QUERY_TIMEOUT_MS = 8000;
+let poolRequestPromise = null;
+let accountCurrentPageKeys = [], accountDeleteBusy = false;
+let accountOfferJobId = "", accountOfferActionBusy = false, accountOfferStopping = false;
+let accountHealthPollTimer = 0, accountHealthJobId = "", accountHealthActionBusy = false;
+let accountCombinedJobId = "", accountCombinedActionBusy = false, accountCombinedStopping = false;
+let accountPlanPollTimer = 0, accountPlanJobId = "", accountPlanActionBusy = false;
+let accountTokenPollTimer = 0, accountTokenJobId = "", accountTokenActionBusy = false;
+let accountExportController = null, accountExportCountBusy = false, accountExportPreflight = null;
+const ACCOUNT_EXPORT_FORMATS = {
+  at: {label: "AT", fileLabel: "AT账号", extension: "txt", missing: "当前筛选范围没有已保存 AT 的账号"},
+  security: {label: "账号 + 密码 + 2FA", fileLabel: "账号密码2FA", extension: "txt", missing: "当前筛选范围没有同时具备账号、密码和 2FA 的账号"},
+  auth_json: {label: "Sub2API JSON", fileLabel: "账号配置", extension: "json", missing: "当前筛选范围没有已保存 OAuth Token 的账号"},
+  full_session: {label: "完整会话", fileLabel: "完整会话", extension: "json", missing: "当前筛选范围没有同时具备 AT、Session/Cookie 和设备资料的账号"},
+};
+let registrationActionBusy = false, registrationPendingAction = "";
+let registrationJobState = {}, registrationEngineOK = false;
+let statusRequestSequence = 0;
+let concurrencyUpdateTimer = 0, concurrencyUpdateBusy = false, concurrencyInputDirty = false;
+let mailboxSupplyUpdateTimer = 0, mailboxSupplyUpdateBusy = false, mailboxSupplyInputDirty = false;
+const MAILBOX_SUPPLY_PREF_KEY = "registration-mailbox-supply-v1";
+
+async function api(path, options = {}) {
+  const res = await fetch(path, {
+    method: options.method || "GET",
+    headers: options.body ? { "Content-Type": "application/json" } : {},
+    body: options.body ? JSON.stringify(options.body) : undefined,
+    signal: options.signal,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = data.detail || data.message;
+    const message = typeof detail === "string" ? detail
+      : detail && !Array.isArray(detail) && typeof detail.message === "string" ? detail.message
+      : detail && !Array.isArray(detail) && typeof detail.msg === "string" ? detail.msg
+      : res.status === 422 ? "请求参数格式不正确，请刷新页面后重试。"
+      : `请求失败（${res.status}），请稍后重试。`;
+    throw new Error(message);
+  }
+  return data;
+}
+
+function renderRegistrationAction(job = registrationJobState, engineOK = registrationEngineOK) {
+  registrationJobState = job || {};
+  registrationEngineOK = Boolean(engineOK);
+  const button = $("btn-start");
+  const draining = Boolean(registrationJobState.drain_requested);
+  if (registrationActionBusy) {
+    button.dataset.action = "busy";
+    button.textContent = registrationPendingAction === "stop" ? "正在停止" : "正在启动";
+    button.disabled = true;
+    button.classList.toggle("primary", registrationPendingAction !== "stop");
+    button.setAttribute("aria-busy", "true");
+    return;
+  }
+  button.removeAttribute("aria-busy");
+  if (!registrationJobState.running) {
+    button.dataset.action = "start";
+    button.textContent = "开始注册";
+    button.title = "按当前数量和并发设置开始注册";
+    button.disabled = !registrationEngineOK;
+    button.classList.add("primary");
+  } else if (draining) {
+    button.dataset.action = "stopping";
+    button.textContent = "正在停止";
+    button.title = "不再派发新任务，正在等待现有主线程任务完成；副线程不受影响";
+    button.disabled = true;
+    button.classList.remove("primary");
+  } else {
+    button.dataset.action = "stop";
+    button.textContent = "停止注册";
+    button.title = "停止派发新任务，已开始的主线程任务会完成后再停止；副线程不受影响";
+    button.disabled = false;
+    button.classList.remove("primary");
+  }
+}
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function timeText(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? "—" : d.toLocaleString("zh-CN");
+}
+
+function registeredAgeText(iso, registrationState = "complete") {
+  if (registrationState !== "complete" || !iso) return "—";
+  const registered = new Date(iso).getTime();
+  if (!Number.isFinite(registered)) return "—";
+  const totalHours = Math.max(0, Math.floor((Date.now() - registered) / 3600000));
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return `${days}天${hours}小时`;
+}
+
+function registeredAtTitle(iso, registrationState = "complete") {
+  if (registrationState !== "complete" || !iso) return "";
+  const registered = new Date(iso);
+  if (!Number.isFinite(registered.getTime())) return "";
+  return `创建时间：${registered.toLocaleString("zh-CN", {
+    timeZone: "Asia/Shanghai",
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  })}`;
+}
+
+function refreshRegisteredAges() {
+  document.querySelectorAll("[data-registered-age]").forEach((cell) => {
+    cell.textContent = registeredAgeText(cell.dataset.registeredAge, cell.dataset.registrationState);
+    cell.title = registeredAtTitle(cell.dataset.registeredAge, cell.dataset.registrationState);
+  });
+}
+
+window.setInterval(refreshRegisteredAges, 60000);
+
+function tagClass(status) {
+  if (status === "success") return "ok";
+  if (status === "failed") return "bad";
+  if (status === "running" || status === "pending") return "warn";
+  return "";
+}
+
+function formatRegistrationDuration(metrics) {
+  return metrics && Number.isFinite(metrics.elapsed_seconds) ? `${metrics.elapsed_seconds.toFixed(1)} 秒` : "未统计";
+}
+
+function formatRegistrationBytes(value) {
+  if (!Number.isFinite(value) || value < 0) return "未统计";
+  const units = ["B", "KiB", "MiB", "GiB"];
+  let index = 0;
+  while (value >= 1024 && index < units.length - 1) { value /= 1024; index++; }
+  return `${Number(value.toFixed(index ? 2 : 0))} ${units[index]}`;
+}
+
+function registrationTrafficText(metrics) {
+  if (!metrics) return "未统计";
+  const text = formatRegistrationBytes(metrics.total_bytes);
+  return Number.isFinite(metrics.total_bytes) && !metrics.complete ? `${text}（部分）` : text;
+}
+
+function registrationMetricsTitle(metrics) {
+  if (!metrics) return "此账号尚无注册耗时和流量记录";
+  const labels = {auth: "认证", sentinel: "Sentinel", chatgpt: "ChatGPT", egress: "出口检测", openai_other: "OpenAI 其他", other: "其他"};
+  const breakdown = metrics.breakdown || {};
+  const detail = Object.keys(labels).flatMap((key) => {
+    const item = breakdown[key];
+    if (!item || !Number.isFinite(item.requests) || item.requests <= 0) return [];
+    const failed = Number.isFinite(item.failed_requests) && item.failed_requests > 0 ? `，失败 ${item.failed_requests}` : "";
+    return [`${labels[key]} ${formatRegistrationBytes(item.total_bytes)} / ${item.requests} 次${failed}`];
+  }).join("；");
+  return `代理协议 HTTP 正文流量：上行 ${formatRegistrationBytes(metrics.upload_bytes)}，下行 ${formatRegistrationBytes(metrics.download_bytes)}。${detail ? `分类：${detail}。` : ""}不含邮件取件、HTTP 头、TLS 和代理线路封装，不能直接等同代理商账单。${metrics.complete ? "" : "存在未计量的请求，当前统计可能不完整。"}`;
+}
+
+function registrationMetricsHTML(metrics) {
+  if (!metrics) return "";
+  return `<div class="task-measurements" title="${esc(registrationMetricsTitle(metrics))}"><span>耗时 <strong>${formatRegistrationDuration(metrics)}</strong></span><span>代理正文 <strong>${registrationTrafficText(metrics)}</strong></span></div>`;
+}
+
+// ---------- 标签页 ----------
+const accountLibraryToggle = $("account-library-toggle");
+const accountLibrarySubnav = $("account-library-subnav");
+accountLibraryToggle.addEventListener("click", () => {
+  const expanded = accountLibraryToggle.getAttribute("aria-expanded") === "true";
+  accountLibraryToggle.setAttribute("aria-expanded", String(!expanded));
+  accountLibrarySubnav.hidden = expanded;
+});
+
+document.querySelectorAll("nav button[data-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    currentTab = btn.dataset.tab;
+    document.querySelectorAll("nav button[data-tab]").forEach((b) =>
+      b.setAttribute("aria-selected", String(b === btn)));
+    document.querySelectorAll("main > section").forEach((s) =>
+      (s.hidden = s.id !== `tab-${currentTab}`));
+    if (currentTab === "accounts") { refreshAccountAvailableDates(); syncActiveAccountTokenJob(); syncActiveAccountOfferJob(); syncActiveAccountHealthJob(); syncActiveAccountCombinedJob(); syncActiveAccountPlanJob(); }
+    if (currentTab === "pool") { loadPool(); loadMailboxProviders(); }
+    if (currentTab === "one-stop") window.platformCheckoutPage?.activate();
+    if (currentTab === "proxies") loadProxies();
+    if (currentTab === "plus-library") window.plusLibraryPage?.activate();
+    if (currentTab === "sold-library") window.soldLibraryPage?.activate();
+    if (currentTab === "config") loadConfig();
+    if (currentTab === "traffic-audit") window.trafficAuditPage?.activate();
+  });
+});
+
+// ---------- 状态 ----------
+function updateRegistrationProgress(job = {}) {
+  const count = (value) => Number.isFinite(Number(value)) ? Math.max(0, Math.trunc(Number(value))) : 0;
+  const percentText = (value) => `${Number(value.toFixed(1))}%`;
+  const total = count(job.total);
+  const unlimited = job.params?.quantity_mode === "unlimited";
+  const successTarget = unlimited
+    ? 0
+    : count(job.params?._success_target || job.params?._requested_total || total);
+  const labels = {success: "成功", failed: "失败", skipped: "跳过", cancelled: "取消", pending: "副线程补全"};
+  let done = 0, filled = 0;
+  const descriptions = [];
+  const terminalAttempts = Object.keys(labels).reduce((sum, key) => sum + count(job[key]), 0);
+  const attempts = unlimited
+    ? total
+    : Math.max(count(job.params?.attempt_count), terminalAttempts);
+  const outcomeBase = Math.max(1, attempts);
+  $("batch-target-label").textContent = unlimited ? "已派发" : "已尝试 / 成功目标";
+  $("m-total").textContent = unlimited ? total : `${attempts} / ${successTarget}`;
+  for (const [key, label] of Object.entries(labels)) {
+    const amount = count(job[key]);
+    const percentage = attempts ? Math.min(100, amount / outcomeBase * 100) : 0;
+    const width = Math.min(percentage, 100 - filled);
+    const text = percentText(percentage);
+    const segment = $(`segment-${key}`);
+    segment.style.width = `${width.toFixed(6)}%`;
+    segment.classList.toggle("has-label", width >= 9);
+    segment.textContent = text;
+    segment.title = `${label} ${amount} 个，占已尝试 ${text}`;
+    $(`m-${key}`).textContent = amount;
+    $(`percent-${key}`).textContent = text;
+    if (key !== "pending") done += amount;
+    filled += width;
+    descriptions.push(`${label} ${amount} 个，${text}`);
+  }
+  $("outcome-pending").hidden = !count(job.pending);
+  const completed = unlimited
+    ? (total ? Math.min(100, done / total * 100) : 0)
+    : (successTarget ? Math.min(100, count(job.success) / successTarget * 100) : 0);
+  $("progress-completion").textContent = unlimited && job.running
+    ? "持续注册中"
+    : unlimited
+      ? `本次已结束 ${done} 个`
+      : `完整成功 ${count(job.success)}/${successTarget}（${percentText(completed)}）`;
+  const progress = $("progress");
+  const progressMax = unlimited ? total : successTarget;
+  const progressNow = unlimited ? done : count(job.success);
+  progress.setAttribute("aria-valuemax", String(Math.max(1, progressMax)));
+  progress.setAttribute("aria-valuenow", String(Math.min(progressNow, progressMax)));
+  progress.setAttribute("aria-valuetext", `${unlimited ? "已派发" : "完整成功目标"} ${progressMax} 个，已完成 ${percentText(completed)}；已尝试 ${attempts} 个；${descriptions.join("；")}`);
+  progress.title = unlimited
+    ? `未完成 ${Math.max(0, total - done)} 个，占目标 ${percentText(total ? Math.max(0, 100 - completed) : 0)}`
+    : `完整成功还差 ${Math.max(0, successTarget - count(job.success))} 个；已尝试 ${attempts}/${count(job.params?._max_attempts) || successTarget}`;
+}
+
+async function refreshStatus() {
+  const requestSequence = ++statusRequestSequence;
+  let data;
+  try {
+    data = await api("/api/status");
+  } catch (err) {
+    if (requestSequence !== statusRequestSequence) return;
+    $("pill-engine").textContent = "引擎 不可用";
+    $("pill-engine").className = "pill bad";
+    $("pill-cpu").textContent = "CPU —";
+    $("pill-memory").textContent = "内存 —";
+    $("start-hint").textContent = err.message;
+    return;
+  }
+  if (requestSequence !== statusRequestSequence) return;
+
+  const enginePill = $("pill-engine");
+  enginePill.textContent = data.engine_ok ? "引擎 就绪" : "引擎 不可用";
+  enginePill.className = "pill " + (data.engine_ok ? "ok" : "bad");
+
+  const updateResourcePill = (id, label, rawValue) => {
+    const element = $(id);
+    const value = Number(rawValue);
+    if (!Number.isFinite(value)) {
+      element.textContent = `${label} —`;
+      element.className = "pill info";
+      element.title = `暂时无法读取服务器${label}使用率`;
+      return;
+    }
+    const rounded = Math.round(value);
+    element.textContent = `${label} ${rounded}%`;
+    element.className = `pill ${value >= 90 ? "bad" : value >= 70 ? "warn" : "info"}`;
+    element.title = `服务器${label}使用率 ${value.toFixed(1)}%`;
+  };
+  updateResourcePill("pill-cpu", "CPU", data.system?.cpu_percent);
+  updateResourcePill("pill-memory", "内存", data.system?.memory_percent);
+  const trafficBreaker = data.traffic_breaker || {};
+  const trafficTripped = Boolean(trafficBreaker.tripped);
+  const trafficPill = $("pill-traffic-breaker");
+  trafficPill.textContent = trafficTripped ? "代理线路 已熔断" : "代理线路 正常";
+  trafficPill.className = `pill ${trafficTripped ? "bad" : "ok"}`;
+  trafficPill.title = trafficTripped
+    ? (trafficBreaker.reason || "疑似代理流量耗尽，所有新任务已停止")
+    : `连续 ${Number(trafficBreaker.threshold || 5)} 次明确 SOCKS5 拒绝会自动停止所有新任务`;
+  $("reset-traffic-breaker").hidden = !trafficTripped;
+  const mailboxCode = data.mailbox_code || {};
+  const mailboxCodePill = $("pill-mailbox-code");
+  const mailboxCodeNormal = mailboxCode.state === "normal";
+  const mailboxCodeFailed = mailboxCode.state === "failed";
+  mailboxCodePill.textContent = mailboxCodeNormal
+    ? "邮箱接码 正常"
+    : mailboxCodeFailed
+      ? "邮箱接码 失败"
+      : "邮箱接码 等待结果";
+  mailboxCodePill.className = `pill ${mailboxCodeNormal ? "ok" : mailboxCodeFailed ? "bad" : "warn"}`;
+  mailboxCodePill.title = mailboxCodeNormal
+    ? `最近一次真实验证码获取成功${mailboxCode.updated_at ? `：${timeText(mailboxCode.updated_at)}` : ""}`
+    : mailboxCodeFailed
+      ? `连续失败 ${Number(mailboxCode.consecutive_failures || 0)} 次${mailboxCode.last_error_code ? `；${mailboxCode.last_error_code}` : ""}${mailboxCode.updated_at ? `；${timeText(mailboxCode.updated_at)}` : ""}`
+      : "等待注册或副线程补全产生第一条真实验证码结果；链接检测不计入正常";
+
+  if (data.pool) {
+    $("pill-pool").textContent = `${data.pool.primary_available ?? 0} + ${data.pool.split_available ?? 0}`;
+  }
+  const cdk = data.mailbox_cdk || {};
+  const readyCdk = Number(cdk.ready || 0);
+  $("mailbox-cdk-overview").textContent = readyCdk;
+  $("mailbox-cdk-overview-card").classList.toggle("is-empty", readyCdk <= 0);
+  $("mailbox-cdk-overview-card").title = `当前可用 CDK：${readyCdk}`;
+  if (typeof data.account_count === "number") {
+    if (window.pipelineUI?.updateAccountCount) window.pipelineUI.updateAccountCount(data.account_count);
+    else $("pill-accounts").textContent = data.account_count;
+  }
+  const job = data.job || {};
+  syncRegistrationSupplyControls(job);
+  const batchTraffic = job.batch_traffic || {};
+  const hasTraffic = batchTraffic.account_count > 0 && Number.isFinite(batchTraffic.average_bytes);
+  const hourlyEstimate = Number(job.estimated_per_hour);
+  const hasHourlyEstimate = Number.isFinite(hourlyEstimate) && hourlyEstimate > 0;
+  const isRegistrationJob = job.params?.operation !== "recovery";
+  $("registration-hourly-estimate").textContent = hasHourlyEstimate
+    ? `${Math.round(hourlyEstimate)}/H`
+    : "—/H";
+  $("average-traffic").textContent = hasTraffic ? formatRegistrationBytes(batchTraffic.average_bytes) : "暂无记录";
+  $("registration-hourly-note").textContent = hasHourlyEstimate
+    ? `${job.running ? "本批次" : "最近批次"} ${Number(job.success || 0)} 个成功样本`
+    : (job.running && !isRegistrationJob ? "账号补全不计入注册效率" : job.running ? "首个注册成功后显示" : "开始注册后动态估算");
+  $("average-traffic-note").textContent = hasTraffic ? `本批 ${batchTraffic.account_count} 个成功记录 · 仅正文，非账单` : "本批成功账号 · 每次开始清零";
+  $("registration-hourly-estimate").closest("article").classList.toggle("is-empty", !hasHourlyEstimate);
+  $("average-traffic").closest("article").classList.toggle("is-empty", !hasTraffic);
+
+  if (window.pipelineUI) window.pipelineUI.updateJob(job);
+  else updateRegistrationProgress(job);
+  const mainThreadPill = $("pill-main-thread");
+  const backgroundThreadPill = $("pill-background-thread");
+  const recovery = data.idle_recovery || {};
+  if (window.pipelineUI) window.pipelineUI.updateRecovery(recovery);
+  const backgroundActive = Boolean(recovery.active);
+  const backgroundPending = Math.max(0, Number(recovery.pending_count || 0));
+  const retryAt = Number(recovery.next_attempt_at || 0);
+  const retryMinutes = retryAt ? Math.max(0, Math.ceil((retryAt * 1000 - Date.now()) / 60000)) : 0;
+  const pickupWaitReason = String(job.params?.pickup_wait_reason || "");
+  if (job.running) {
+    mainThreadPill.textContent = `主线程：${job.drain_requested ? "正在停止" : pickupWaitReason ? "等待取件" : job.paused ? "已暂停" : "注册中"}`;
+    mainThreadPill.title = job.drain_requested
+      ? "已停止派发新任务，正在等待现有主线程任务完成；副线程继续独立运行"
+      : pickupWaitReason
+        ? `${pickupWaitReason}；取件恢复后继续派发，无需重新点击开始注册`
+      : job.paused
+        ? "主线程任务已暂停"
+        : "主线程只执行注册任务；账号补全由副线程处理，邮箱库存由独立邮箱线程维护";
+    mainThreadPill.className = "pill warn";
+  } else {
+    mainThreadPill.textContent = "主线程：空闲中";
+    mainThreadPill.title = "主线程当前没有任务";
+    mainThreadPill.className = "pill";
+  }
+  const recoveryEnabled = recovery.enabled !== false;
+  backgroundThreadPill.dataset.enabled = String(recoveryEnabled);
+  backgroundThreadPill.setAttribute("aria-pressed", String(recoveryEnabled));
+  backgroundThreadPill.setAttribute("aria-label", recoveryEnabled ? "停止副线程补全" : "开启副线程补全");
+  if (recovery.enabled === false) {
+    backgroundThreadPill.textContent = backgroundActive ? "副线程：正在收尾" : recovery.pause_reason === "no_progress" ? "副线程：连续未成功，已暂停" : "副线程：已暂停";
+    backgroundThreadPill.title = `${recovery.step || "副线程补全当前已暂停"}；点击开启补全`;
+    backgroundThreadPill.className = "pill bad";
+  } else if (backgroundActive) {
+    backgroundThreadPill.textContent = `副线程：${recovery.resuming ? "低并发复查中" : recovery.work_kind === "mailbox_retry" ? "邮箱重试中" : "补全中"}`;
+    backgroundThreadPill.title = `${recovery.resuming ? "补全恢复后先限并发，成功后恢复正常工位" : recovery.step || "副线程正在补全"}；点击停止补全`;
+    backgroundThreadPill.className = "pill ok";
+  } else if (recovery.enabled && backgroundPending > 0) {
+    backgroundThreadPill.textContent = `副线程：等待补全 ${backgroundPending}`;
+    backgroundThreadPill.title = `${recovery.step || "等待下一轮副线程补全"}${retryMinutes ? `；约 ${retryMinutes} 分钟后重试` : ""}；点击停止补全`;
+    backgroundThreadPill.className = "pill warn";
+  } else {
+    backgroundThreadPill.textContent = "副线程：空闲中";
+    backgroundThreadPill.title = "副线程当前没有任务；点击停止自动补全";
+    backgroundThreadPill.className = "pill";
+  }
+
+  renderRegistrationAction(job, data.engine_ok && !trafficTripped);
+
+  if (data.engine_error) $("start-hint").textContent = data.engine_error;
+  else if (data.status_error) $("start-hint").textContent = data.status_error;
+  else if (trafficTripped) {
+    $("start-hint").textContent = trafficBreaker.reason || "代理疑似无流量，所有新任务已停止";
+    $("btn-start").title = $("start-hint").textContent;
+  } else if (pickupWaitReason) {
+    $("start-hint").textContent = pickupWaitReason + "；恢复后会自动继续。";
+    $("start-hint").dataset.pickupWait = "1";
+  } else if (!job.running && job.last_error) {
+    $("start-hint").textContent = `上次注册结束原因：${String(job.last_error)}`;
+    $("start-hint").dataset.lastJobError = "1";
+  } else if ($("start-hint").dataset.pickupWait === "1") {
+    $("start-hint").textContent = "";
+    delete $("start-hint").dataset.pickupWait;
+  } else if ($("start-hint").dataset.lastJobError === "1") {
+    $("start-hint").textContent = "";
+    delete $("start-hint").dataset.lastJobError;
+  }
+
+  return data;
+}
+
+async function refreshTasks() {
+  const [data, backgroundData] = await Promise.all([
+    api("/api/tasks"),
+    api("/api/background/tasks"),
+  ]);
+  const items = data.items || [];
+  if (window.pipelineUI) window.pipelineUI.updateTasks(items);
+  if (window.pipelineUI) window.pipelineUI.updateBackgroundTasks(backgroundData.items || []);
+  $("tasks-empty").hidden = items.length > 0;
+  $("task-cards").innerHTML = items.map((card) => `
+    <div class="card">
+      <b>#${card.index} ${card.email ? esc(card.email) : ""}</b>
+      <span class="tag ${tagClass(card.status)}">${esc(({pending:"副线程补全",success:"成功",failed:"失败",running:"办理中",queued:"排队中",skipped:"已跳过",cancelled:"已取消"})[card.status] || card.status)}</span>
+      ${registrationMetricsHTML(card.registration_metrics)}
+      ${card.error ? `<div class="step" style="color:${card.status === "pending" ? '#9c6821' : '#b91c1c'}">${esc(card.error)}</div>` : ""}
+      ${card.step ? `<div class="step">${esc(card.step)}</div>` : ""}
+    </div>`).join("");
+}
+
+async function refreshTaskEvents() {
+  const data = await api("/api/tasks");
+  if (window.pipelineUI) window.pipelineUI.updateTaskEvents(data.items || []);
+}
+
+function logRowLevel(item, text) {
+  if (["success", "error", "warning", "info"].includes(item.level)) return item.level;
+  const raw = String(item.text || "");
+  if (/\x1b\[(?:0;)?(?:31|91)m/.test(raw)) return "error";
+  if (/\x1b\[(?:0;)?(?:33|93)m/.test(raw)) return "warning";
+  if (/失败|异常终止|出错|受阻|HTTP\s*[45]\d\d/i.test(text)) return /成功\s*\d+.*失败\s*\d+/.test(text) ? "warning" : "error";
+  if (/未成功|未完成|超时|已暂停|稍后|重试|待复查|待补全/.test(text)) return "warning";
+  if (/\x1b\[(?:0;)?(?:32|92)m/.test(raw) || /注册成功|注册完成|补全完成|校验完成|验证通过|复核成功|激活成功/.test(text)) return "success";
+  return "info";
+}
+
+function applyLogSourceFilter(scrollToEnd = false) {
+  const box = $("log-box");
+  for (const row of box.querySelectorAll(".log-row")) {
+    row.hidden = row.dataset.logSource !== activeLogSource;
+  }
+  for (const button of document.querySelectorAll("[data-log-source]")) {
+    button.setAttribute("aria-selected", String(button.dataset.logSource === activeLogSource));
+  }
+  if (scrollToEnd) box.scrollTop = box.scrollHeight;
+}
+
+for (const button of document.querySelectorAll("[data-log-source]")) {
+  button.addEventListener("click", () => {
+    activeLogSource = button.dataset.logSource === "background" ? "background" : "main";
+    applyLogSourceFilter(true);
+  });
+}
+
+async function refreshLogs() {
+  if (logRefreshBusy) return;
+  logRefreshBusy = true;
+  try {
+    const box = $("log-box");
+    let reset = logSeq === 0;
+    let data = await api(`/api/logs?after=${logSeq}&limit=${LOG_DOM_LIMIT}`);
+    if (Number(data.seq || 0) < logSeq) {
+      logSeq = 0;
+      reset = true;
+      data = await api(`/api/logs?after=0&limit=${LOG_DOM_LIMIT}`);
+    }
+    if (reset) box.replaceChildren();
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (items.length) {
+      const visible = currentTab === "register" && registrationLogViewActive;
+      const stickToEnd = reset || !visible || box.scrollTop + box.clientHeight >= box.scrollHeight - 36;
+      const fragment = document.createDocumentFragment();
+      for (const item of items) {
+        const row = document.createElement("div");
+        let text = String(item.text || "").replace(/\x1b\[[0-?]*[ -\/]*[@-~]/g, "");
+        const isMailboxAfterSaleRateLimit = text === "邮箱/CDK 取号服务限流，冷却后仅复查原卡密";
+        if (isMailboxAfterSaleRateLimit) {
+          text = "邮箱售后复查：供应商限流，冷却后仅复查原卡密";
+        }
+        const level = logRowLevel(item, text);
+        const source = item.source === "background" || isMailboxAfterSaleRateLimit ? "background" : "main";
+        row.className = `log-row log-${level}`;
+        row.dataset.logLevel = level;
+        row.dataset.logSource = source;
+        row.hidden = source !== activeLogSource;
+        const badge = {success: "成功", error: "失败", warning: "提示"}[level];
+        // The task badge describes the account's OpenAI route. Pickup calls
+        // use a separate direct session, even inside a proxied registration.
+        const mailPickup = /\[iCloud\]/i.test(text);
+        const routeType = mailPickup ? "direct" : item.route_type;
+        const route = mailPickup ? "邮箱直连" : routeType === "proxy" ? "账号代理" : routeType === "direct" ? "账号直连" : routeType === "local" ? "本地" : "待定";
+        row.innerHTML = `<time>${esc(item.at)}</time>` +
+          (item.task ? `<span class="t">#${item.task}</span>` : "") +
+          (item.task ? `<span class="log-route-badge route-${["proxy", "direct", "local"].includes(routeType) ? routeType : "unknown"}" title="${mailPickup ? "邮箱取件与验证码直连取件站，不使用账号代理" : routeType === "local" ? "本地邮箱维护" : "账号请求使用的线路"}">${route}</span>` : "") +
+          (badge ? `<span class="log-level-badge">${badge}</span>` : "") +
+          `<span class="log-message">${esc(text)}</span>`;
+        fragment.appendChild(row);
+      }
+      box.appendChild(fragment);
+      while (box.childElementCount > LOG_DOM_LIMIT) box.firstElementChild.remove();
+      if (visible && stickToEnd) box.scrollTop = box.scrollHeight;
+    }
+    logSeq = Number(data.seq || 0);
+  } finally {
+    logRefreshBusy = false;
+  }
+}
+
+for (const id of ["view-hall", "view-log"]) {
+  $(id).addEventListener("click", () => {
+    registrationLogViewActive = id === "view-log";
+    if (registrationLogViewActive) {
+      refreshLogs().then(() => requestAnimationFrame(() => applyLogSourceFilter(true))).catch(() => {});
+    }
+  });
+}
+
+// ---------- 操作 ----------
+function syncRegistrationQuantityMode(showHint = false) {
+  const mode = $("f-quantity-mode");
+  const total = $("f-total");
+  const unlimited = mode.value === "unlimited";
+  if (unlimited) {
+    const numericValue = Number(total.value);
+    if (Number.isInteger(numericValue) && numericValue >= 1) {
+      total.dataset.fixedValue = String(Math.min(100000, numericValue));
+    }
+    total.type = "text";
+    total.value = "无限";
+    total.readOnly = true;
+    total.removeAttribute("min");
+    total.removeAttribute("max");
+    total.removeAttribute("inputmode");
+    total.setAttribute("aria-label", "注册数量：无限");
+  } else {
+    total.type = "number";
+    total.min = "1";
+    total.max = "100000";
+    total.inputMode = "numeric";
+    total.readOnly = false;
+    total.value = total.dataset.fixedValue || "1";
+    total.setAttribute("aria-label", "固定注册数量");
+  }
+  total.disabled = mode.disabled;
+  $("f-total-field").classList.toggle("field-disabled", unlimited);
+  if (showHint) {
+    $("start-hint").textContent = unlimited
+      ? "无限注册会保持滚动并发；CDK 自动补邮箱按你填写的补邮箱阈值维护库存。"
+      : "固定数量按输入数量注册；邮箱不足时可使用 CDK 自动补邮箱。";
+  }
+}
+$("f-quantity-mode").addEventListener("change", () => syncRegistrationQuantityMode(true));
+syncRegistrationQuantityMode(false);
+
+async function applyRunningConcurrency() {
+  if (concurrencyUpdateTimer) {
+    clearTimeout(concurrencyUpdateTimer);
+    concurrencyUpdateTimer = 0;
+  }
+  const input = $("f-concurrency");
+  const value = Number(input.value);
+  if (!Number.isInteger(value) || value < 1 || value > 300) {
+    $("start-hint").textContent = "并发请输入 1–300 的整数";
+    return;
+  }
+  const job = registrationJobState || {};
+  if (!job.running || job.drain_requested || job.params?.operation === "recovery") {
+    concurrencyInputDirty = false;
+    return;
+  }
+  if (concurrencyUpdateBusy) return;
+  concurrencyUpdateBusy = true;
+  let applied = false;
+  try {
+    const data = await api("/api/register/concurrency", {
+      method: "PUT",
+      body: { concurrency: value },
+    });
+    applied = true;
+    concurrencyInputDirty = Number(input.value) !== value;
+    $("start-hint").textContent = `并发已调整为 ${value}，新任务已按最新数量调度`;
+    if (data?.job) {
+      registrationJobState = data.job;
+      if (window.pipelineUI) window.pipelineUI.updateJob(data.job);
+      renderRegistrationAction(data.job, registrationEngineOK);
+    }
+  } catch (error) {
+    $("start-hint").textContent = error.message;
+  } finally {
+    concurrencyUpdateBusy = false;
+    if (applied && concurrencyInputDirty && registrationJobState?.running && !registrationJobState?.drain_requested) {
+      clearTimeout(concurrencyUpdateTimer);
+      concurrencyUpdateTimer = setTimeout(applyRunningConcurrency, 100);
+    }
+  }
+}
+
+$("f-concurrency").addEventListener("input", () => {
+  const job = registrationJobState || {};
+  if (!job.running || job.drain_requested || job.params?.operation === "recovery") return;
+  concurrencyInputDirty = true;
+  clearTimeout(concurrencyUpdateTimer);
+  concurrencyUpdateTimer = setTimeout(applyRunningConcurrency, 450);
+});
+$("f-concurrency").addEventListener("change", applyRunningConcurrency);
+$("f-concurrency").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    applyRunningConcurrency();
+  }
+});
+
+function saveMailboxSupplyPreference() {
+  try {
+    localStorage.setItem(MAILBOX_SUPPLY_PREF_KEY, JSON.stringify({
+      enabled: $("f-cdk-auto-refill").checked,
+      minimum: Number($("f-mailbox-reserve-target").value),
+    }));
+  } catch (_) {}
+}
+
+function loadMailboxSupplyPreference() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MAILBOX_SUPPLY_PREF_KEY) || "null");
+    if (saved && typeof saved.enabled === "boolean") $("f-cdk-auto-refill").checked = saved.enabled;
+    if (saved && Number.isInteger(Number(saved.minimum)) && Number(saved.minimum) >= 1 && Number(saved.minimum) <= 100000) {
+      $("f-mailbox-reserve-target").value = String(Number(saved.minimum));
+    }
+  } catch (_) {}
+}
+
+function mailboxSupplyThreshold() {
+  const value = Number($("f-mailbox-reserve-target").value);
+  return Number.isInteger(value) && value >= 1 && value <= 100000 ? value : 0;
+}
+
+function syncRegistrationSupplyControls(job = registrationJobState) {
+  const recovery = job?.params?.operation === "recovery";
+  const locked = Boolean(job?.running && (job?.drain_requested || recovery));
+  $("f-cdk-auto-refill").disabled = locked;
+  $("f-cdk-auto-refill").closest("label").classList.toggle("is-disabled", locked);
+  $("f-mailbox-reserve-target").disabled = locked;
+  $("f-mailbox-reserve-target").closest("label").classList.toggle("is-disabled", locked);
+  if (job?.running && !mailboxSupplyInputDirty) {
+    if (typeof job.params?.cdk_auto_refill === "boolean") {
+      $("f-cdk-auto-refill").checked = job.params.cdk_auto_refill;
+    }
+    const runningThreshold = Number(job.params?.mailbox_reserve_target);
+    if (Number.isInteger(runningThreshold) && runningThreshold >= 1 && runningThreshold <= 100000) {
+      $("f-mailbox-reserve-target").value = String(runningThreshold);
+    }
+  }
+}
+
+async function applyRunningMailboxSupplySettings() {
+  if (mailboxSupplyUpdateTimer) {
+    clearTimeout(mailboxSupplyUpdateTimer);
+    mailboxSupplyUpdateTimer = 0;
+  }
+  saveMailboxSupplyPreference();
+  const job = registrationJobState || {};
+  if (!job.running || job.drain_requested || job.params?.operation === "recovery") {
+    mailboxSupplyInputDirty = false;
+    return;
+  }
+  if (mailboxSupplyUpdateBusy) return;
+  const minimum = mailboxSupplyThreshold();
+  if (!minimum) {
+    $("start-hint").textContent = "补邮箱阈值请输入 1–100000 的整数";
+    return;
+  }
+  mailboxSupplyUpdateBusy = true;
+  try {
+    const enabled = $("f-cdk-auto-refill").checked;
+    const data = await api("/api/register/mailbox-supply-settings", {
+      method: "PUT",
+      body: {enabled, minimum},
+    });
+    mailboxSupplyInputDirty = false;
+    $("start-hint").textContent = enabled
+      ? `CDK 自动补邮箱已开启：可用主邮箱+别名低于 ${minimum} 时触发，补到约 ${minimum * 2} 个`
+      : "CDK 自动补邮箱已关闭；现有注册任务继续执行";
+    if (data?.job) {
+      registrationJobState = data.job;
+      if (window.pipelineUI) window.pipelineUI.updateJob(data.job);
+    }
+  } catch (error) {
+    $("start-hint").textContent = error.message;
+  } finally {
+    mailboxSupplyUpdateBusy = false;
+  }
+}
+
+function queueMailboxSupplySettingsUpdate() {
+  mailboxSupplyInputDirty = true;
+  saveMailboxSupplyPreference();
+  clearTimeout(mailboxSupplyUpdateTimer);
+  mailboxSupplyUpdateTimer = setTimeout(applyRunningMailboxSupplySettings, 350);
+}
+
+loadMailboxSupplyPreference();
+$("f-cdk-auto-refill").addEventListener("change", queueMailboxSupplySettingsUpdate);
+$("f-mailbox-reserve-target").addEventListener("input", queueMailboxSupplySettingsUpdate);
+$("f-mailbox-reserve-target").addEventListener("change", applyRunningMailboxSupplySettings);
+$("f-mailbox-reserve-target").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    applyRunningMailboxSupplySettings();
+  }
+});
+$("btn-start").addEventListener("click", async () => {
+  const action = $("btn-start").dataset.action;
+  if (registrationActionBusy || action === "stopping" || action === "busy") return;
+  $("start-hint").textContent = "";
+  registrationActionBusy = true;
+  registrationPendingAction = action === "stop" ? "stop" : "start";
+  // Invalidate a status request that may have started before this click so it
+  // cannot paint the old button state over the immediate feedback below.
+  statusRequestSequence += 1;
+  renderRegistrationAction();
+  const actionController = new AbortController();
+  const actionTimeout = setTimeout(() => actionController.abort(), 30000);
+  try {
+    let data;
+    if (action === "stop") {
+      data = await api("/api/register/stop", { method: "POST", signal: actionController.signal });
+    } else {
+      const quantityMode = $("f-quantity-mode").value;
+      const mailboxReserveTarget = mailboxSupplyThreshold();
+      if (!mailboxReserveTarget) throw new Error("补邮箱阈值请输入 1–100000 的整数");
+      data = await api("/api/register/start", {
+        method: "POST",
+        body: {
+          total: quantityMode === "fixed" ? Number($("f-total").value) || 1 : 1,
+          concurrency: Number($("f-concurrency").value) || 1,
+          quantity_mode: quantityMode,
+          engine: "protocol",
+          mail_type: "icloud_api",
+          group_name: "",
+          email: "",
+          keep_on_fail: false,
+          cdk_auto_refill: $("f-cdk-auto-refill").checked,
+          mailbox_reserve_target: mailboxReserveTarget,
+        },
+        signal: actionController.signal,
+      });
+      logSeq = 0;
+      if (window.pipelineUI) window.pipelineUI.started();
+    }
+    if (data?.job) renderRegistrationAction(data.job, registrationEngineOK);
+  } catch (err) {
+    $("start-hint").textContent = err?.name === "AbortError"
+      ? `${action === "stop" ? "停止" : "启动"}检查超过 30 秒，按钮已恢复；请看最新状态后再操作。`
+      : err.message;
+  } finally {
+    clearTimeout(actionTimeout);
+    registrationActionBusy = false;
+    registrationPendingAction = "";
+    renderRegistrationAction();
+    await refreshStatus();
+  }
+});
+
+// ---------- 账号 ----------
+function syncAccountFilterState() {
+  accountRegistrationStatus = $("account-registration-filter").value;
+  accountStatus = $("account-health-filter").value;
+  accountRegisteredAge = $("account-age-filter").value;
+  accountRegisteredDate = $("account-date-filter").value;
+  accountOfferStatus = $("account-offer-filter").value;
+  accountExitCountry = $("account-exit-country-filter").value;
+}
+
+function updateAccountActionLabels() {
+  $("btn-account-token-check").textContent = accountTokenJobId ? "停止测 AT" : "测 AT";
+  $("btn-account-offer-check").textContent = accountOfferStopping ? "正在收尾…"
+    : accountOfferActionBusy ? "正在准备…"
+    : accountOfferJobId ? "停止检测" : "检测优惠";
+  $("btn-account-health-check").textContent = accountHealthJobId ? "停止测活" : "测活";
+  $("btn-account-combined-check").textContent = accountCombinedStopping ? "正在停止智能测试…"
+    : accountCombinedJobId ? "停止智能测试" : "智能测试";
+  $("btn-account-plan-check").textContent = accountPlanJobId ? "停止套餐检测" : "检测套餐";
+  $("btn-account-export").textContent = accountExportController ? "停止导出" : accountExportCountBusy ? "正在统计…" : "导出账号";
+  $("btn-account-delete-filtered").textContent = accountDeleteBusy ? "正在删除…" : "删除筛选账号";
+}
+
+function updateAccountActionAvailability() {
+  const hasAppliedRows = !accountFiltersDirty && Number.isFinite(accountFilteredTotal) && accountFilteredTotal > 0;
+  if (!accountExportController) $("btn-account-export").disabled = accountExportCountBusy || !hasAppliedRows || accountDeleteBusy;
+  if (!accountTokenJobId && !accountTokenActionBusy) {
+    $("btn-account-token-check").disabled = !hasAppliedRows
+      || Boolean(accountOfferJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId)
+      || accountDeleteBusy;
+  }
+  $("btn-account-offer-check").disabled = accountOfferActionBusy || accountOfferStopping
+    || (!accountOfferJobId && (!hasAppliedRows
+      || Boolean(accountTokenJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId) || accountDeleteBusy));
+  if (!accountHealthJobId && !accountHealthActionBusy) {
+    $("btn-account-health-check").disabled = !hasAppliedRows || Boolean(accountTokenJobId || accountOfferJobId || accountCombinedJobId || accountPlanJobId) || accountDeleteBusy;
+  }
+  $("btn-account-combined-check").disabled = accountCombinedActionBusy || accountCombinedStopping
+    || (!accountCombinedJobId && (!hasAppliedRows
+      || Boolean(accountTokenJobId || accountOfferJobId || accountHealthJobId || accountPlanJobId) || accountDeleteBusy));
+  if (!accountPlanJobId && !accountPlanActionBusy) {
+    $("btn-account-plan-check").disabled = !hasAppliedRows
+      || Boolean(accountTokenJobId || accountOfferJobId || accountHealthJobId || accountCombinedJobId) || accountDeleteBusy;
+  }
+  $("btn-account-delete-filtered").disabled = accountDeleteBusy || !hasAppliedRows
+    || Boolean(accountTokenJobId || accountOfferJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId)
+    || accountTokenActionBusy || accountOfferActionBusy || accountHealthActionBusy || accountCombinedActionBusy || accountPlanActionBusy || Boolean(accountExportController);
+  updateAccountActionLabels();
+  const rowBusy = Boolean(
+    accountTokenJobId || accountOfferJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId
+    || accountTokenActionBusy || accountOfferActionBusy || accountHealthActionBusy || accountCombinedActionBusy || accountPlanActionBusy || accountDeleteBusy
+  );
+  for (const button of document.querySelectorAll(".account-row-action")) {
+    button.disabled = rowBusy;
+    if (!rowBusy) button.textContent = button.dataset.rowLabel || button.textContent;
+  }
+}
+
+function markAccountFiltersDirty(message = "筛选条件已改变，请点击“查询”后再运行智能测试、检测优惠、检测套餐或导出。") {
+  accountFiltersDirty = true;
+  accountFilteredTotal = NaN;
+  accountCurrentPageKeys = [];
+  if (accountRequestController) accountRequestController.abort();
+  $("accounts-pager").hidden = true;
+  updateAccountDateCount("待查询");
+  updateAccountActionAvailability();
+  const feedback = accountAppliedMode === "search" ? $("account-export-feedback") : $("account-query-feedback");
+  feedback.dataset.state = "";
+  feedback.textContent = message;
+}
+
+function updateAccountDateCount(text = "") {
+  const count = $("account-date-count");
+  const hasDate = Boolean($("account-date-filter").value);
+  count.hidden = !hasDate;
+  count.textContent = hasDate ? text : "";
+}
+
+function accountAvailableDateParams() {
+  return new URLSearchParams({
+    status: $("account-health-filter").value,
+    registration_status: $("account-registration-filter").value,
+    registered_age: $("account-age-filter").value,
+    offer_status: $("account-offer-filter").value,
+    exit_country: $("account-exit-country-filter").value,
+  });
+}
+
+function resetAccountAvailableDates() {
+  if (accountDateRequestController) accountDateRequestController.abort();
+  accountDateRequestSequence += 1;
+  accountDateOptionsKey = "";
+  accountDateOptionsLoadedAt = 0;
+  const select = $("account-date-filter");
+  select.replaceChildren(new Option("正在加载有号日期…", ""));
+  select.disabled = true;
+  updateAccountDateCount();
+  if (currentTab === "accounts") refreshAccountAvailableDates();
+}
+
+async function refreshAccountAvailableDates() {
+  const select = $("account-date-filter");
+  const params = accountAvailableDateParams();
+  const key = params.toString();
+  if (key === accountDateOptionsKey && Date.now() - accountDateOptionsLoadedAt < 30000) return;
+  if (accountDateRequestController) accountDateRequestController.abort();
+  const sequence = ++accountDateRequestSequence;
+  const selectedDate = select.value;
+  const controller = new AbortController();
+  accountDateRequestController = controller;
+  select.disabled = true;
+  try {
+    const data = await api(`/api/accounts/available-dates?${params}`, {signal: controller.signal});
+    if (sequence !== accountDateRequestSequence) return;
+    const dates = (data.dates || []).filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && Number(item.count) > 0);
+    select.replaceChildren(
+      new Option(dates.length ? "全部日期" : "当前条件下暂无有号日期", ""),
+      ...dates.map((item) => new Option(`${item.date}（${Number(item.count).toLocaleString("zh-CN")}）`, item.date)),
+    );
+    if (selectedDate && dates.some((item) => item.date === selectedDate)) select.value = selectedDate;
+    else if (selectedDate && accountAppliedMode === "filters") {
+      markAccountFiltersDirty("原注册日期在当前条件下已无账号，请重新选择日期后点击“查询”。");
+    }
+    accountDateOptionsKey = key;
+    accountDateOptionsLoadedAt = Date.now();
+  } catch (err) {
+    if (sequence !== accountDateRequestSequence) return;
+    select.replaceChildren(new Option("日期加载失败，点击重试", ""));
+    accountDateOptionsKey = "";
+    if (selectedDate && accountAppliedMode === "filters") markAccountFiltersDirty("日期加载失败，请重新选择日期后点击“查询”。");
+  } finally {
+    if (sequence === accountDateRequestSequence) {
+      select.disabled = false;
+      accountDateRequestController = null;
+      updateAccountDateCount(select.value ? "待查询" : "");
+    }
+  }
+}
+
+function setAccountFilterCounts(selectId, counts, allCount) {
+  const select = $(selectId);
+  for (const option of select.options) {
+    const baseLabel = option.dataset.baseLabel || option.textContent.replace(/（[\d,]+）$/, "");
+    option.dataset.baseLabel = baseLabel;
+    const raw = option.value ? counts?.[option.value] : allCount;
+    const count = Number(raw);
+    option.textContent = Number.isFinite(count)
+      ? `${baseLabel}（${count.toLocaleString("zh-CN")}）`
+      : baseLabel;
+  }
+}
+
+function updateAccountFilterCounts(data) {
+  const allCount = Number(data.health_counts?.all ?? data.offer_counts?.all ?? data.total ?? 0);
+  setAccountFilterCounts("account-registration-filter", data.registration_counts || {}, allCount);
+  setAccountFilterCounts("account-health-filter", data.health_counts || {}, allCount);
+  setAccountFilterCounts("account-age-filter", data.age_counts || {}, allCount);
+  setAccountFilterCounts("account-offer-filter", data.offer_counts || {}, allCount);
+  const exitCounts = data.exit_country_counts || {};
+  const exitSelect = $("account-exit-country-filter");
+  const selectedExit = exitSelect.value;
+  const exitLabels = {PH: "菲律宾", IN: "印度", JP: "日本", VN: "越南", ID: "印度尼西亚", UNKNOWN: "未记录"};
+  const preferredExitOrder = ["PH", "IN", "JP", "VN", "ID", "UNKNOWN"];
+  const availableExitCodes = Object.keys(exitCounts)
+    .filter((code) => code !== "all" && Number(exitCounts[code]) > 0);
+  const exitCodes = [...new Set([
+    ...preferredExitOrder.filter((code) => availableExitCodes.includes(code)),
+    ...availableExitCodes.sort(),
+  ])];
+  exitSelect.replaceChildren();
+  for (const code of ["", ...exitCodes]) {
+    const option = new Option(code ? (exitLabels[code] || code) : "全部", code);
+    exitSelect.add(option);
+  }
+  exitSelect.value = selectedExit;
+  setAccountFilterCounts("account-exit-country-filter", exitCounts, allCount);
+  updateAccountDateCount(`${Number(data.total || 0).toLocaleString("zh-CN")} 个`);
+}
+
+function buildAccountParams(mode) {
+  if (mode === "search") {
+    return new URLSearchParams({q: $("q-accounts").value.trim()});
+  }
+  syncAccountFilterState();
+  return new URLSearchParams({
+    q: "",
+    status: accountStatus,
+    registration_status: accountRegistrationStatus,
+    registered_age: accountRegisteredAge,
+    registered_date: accountRegisteredDate,
+    offer_status: accountOfferStatus,
+    exit_country: accountExitCountry,
+  });
+}
+
+function queueAccountFilterLoad(mode = "filters") {
+  if (mode === "search" && !$("q-accounts").value.trim()) {
+    $("account-export-feedback").textContent = "请先输入要搜索的邮箱或 account_id。";
+    return;
+  }
+  accountAppliedMode = mode === "search" ? "search" : "filters";
+  accountAppliedParams = buildAccountParams(accountAppliedMode);
+  accountPage = 1;
+  accountFilteredTotal = NaN;
+  accountFiltersDirty = false;
+  updateAccountActionAvailability();
+  loadAccounts();
+}
+
+function renderAccountTaskProgress(kind, job, detail = "") {
+  if (!job) return;
+  const root = $("account-task-progress");
+  const jobKey = String(job.job_id || kind);
+  if (root.dataset.jobId !== jobKey) {
+    $("account-export-feedback").textContent = "";
+    root.dataset.jobId = jobKey;
+  }
+  const stagedCombined = kind === "combined" && ["fast", "repair"].includes(String(job.phase || ""));
+  const done = Math.max(0, Number(stagedCombined ? job.phase_done : (job.done || 0)));
+  const total = Math.max(0, Number(stagedCombined ? job.phase_total : (job.total || 0)));
+  const percent = total ? Math.min(100, Math.round(done * 100 / total)) : 0;
+  const active = ["preparing", "queued", "running", "stopping"].includes(String(job.status || ""));
+  const unresolvedCombined = kind === "combined" && job.status === "completed" && [
+    "token_reauth_required", "token_deactivated", "token_error",
+    "health_invalid", "health_reauth_required", "health_error", "health_failed",
+  ].some((name) => Number(job[name] || 0) > 0);
+  const titles = {
+    token: "测 AT", offer: "检测优惠", health: "测活", combined: "智能测试", plan: "检测套餐",
+  };
+  const states = {
+    preparing: "准备中", queued: "排队中", running: "进行中", stopping: "正在停止",
+    completed: "已完成", stopped: "已停止", failed: "失败", interrupted: "服务重启中断", unavailable: "状态未知",
+  };
+  root.hidden = false;
+  root.classList.toggle("active", active);
+  const stateLabel = unresolvedCombined ? "已完成（有未修复）" : (states[job.status] || job.status || "进行中");
+  $("account-task-progress-title").textContent = `${titles[kind] || "检测任务"} · ${stateLabel}`;
+  $("account-task-progress-count").textContent = `${done.toLocaleString("zh-CN")} / ${total.toLocaleString("zh-CN")} · ${percent}%`;
+  $("account-task-progress-bar").style.width = `${percent}%`;
+  $("account-task-progress-detail").textContent = detail || "正在读取任务状态…";
+}
+
+function tokenJobText(job) {
+  if (!job) return "";
+  if (job.status === "failed") return `${job.stage || "AT 检测失败"}${job.failure_message ? `：${job.failure_message}` : ""}`;
+  const done = Number(job.done || 0), total = Number(job.total || 0);
+  const recentFailure = [...(Array.isArray(job.items) ? job.items : [])]
+    .reverse().find(item => ["reauth_required", "deactivated", "error", "failed"].includes(item?.status) && item?.error);
+  const reason = recentFailure ? ` · 最近问题：${String(recentFailure.email || "未知账号")}：${String(recentFailure.error).slice(0, 160)}` : "";
+  return `AT 检测：${done} / ${total} · 有效 ${job.valid || 0} · 已修复 ${job.repaired || 0}`
+    + ` · 需重新登录 ${job.reauth_required || 0} · 已停用 ${job.deactivated || 0}`
+    + ` · 检测异常 ${Number(job.error || 0) + Number(job.failed || 0)}${reason}`;
+}
+
+async function syncActiveAccountTokenJob() {
+  if (accountTokenActionBusy) return;
+  try {
+    const data = await api("/api/accounts/token-check/progress");
+    const job = data.job;
+    if (job && ["queued", "running", "stopping"].includes(job.status)) {
+      accountTokenJobId = String(job.job_id || "");
+      renderAccountTaskProgress("token", job, tokenJobText(job));
+      $("btn-account-token-check").disabled = !accountTokenJobId;
+      updateAccountActionAvailability();
+      clearTimeout(accountTokenPollTimer);
+      accountTokenPollTimer = setTimeout(pollAccountTokenJob, 300);
+    }
+  } catch (_) {}
+}
+
+async function pollAccountTokenJob() {
+  if (!accountTokenJobId) return;
+  try {
+    const data = await api("/api/accounts/token-check/progress");
+    const job = data.job;
+    if (!job || job.job_id !== accountTokenJobId) return;
+    renderAccountTaskProgress("token", job, tokenJobText(job));
+    if (["completed", "stopped", "failed"].includes(job.status)) {
+      accountTokenJobId = "";
+      clearTimeout(accountTokenPollTimer);
+      accountTokenPollTimer = 0;
+      markAccountFiltersDirty("AT 检测结果已更新：有效 AT 已确认，能静默续期的过期 AT 已修复；请点击“查询”刷新列表。");
+      return;
+    }
+  } catch (_) {}
+  accountTokenPollTimer = setTimeout(pollAccountTokenJob, 1200);
+}
+
+async function startAccountTokenCheck() {
+  const button = $("btn-account-token-check");
+  if (accountTokenActionBusy) return;
+  if (accountTokenJobId) {
+    accountTokenActionBusy = true;
+    button.disabled = true;
+    button.textContent = "正在停止测 AT…";
+    clearTimeout(accountTokenPollTimer);
+    accountTokenPollTimer = 0;
+    try {
+      const data = await api(`/api/accounts/token-check/${encodeURIComponent(accountTokenJobId)}/stop`, {method: "POST"});
+      renderAccountTaskProgress("token", data.job, tokenJobText(data.job));
+    } catch (error) {
+      $("account-export-feedback").textContent = `停止 AT 检测失败：${error.message}`;
+    } finally {
+      accountTokenActionBusy = false;
+      pollAccountTokenJob();
+      button.disabled = false;
+      updateAccountActionLabels();
+    }
+    return;
+  }
+  if (accountFiltersDirty) {
+    $("account-export-feedback").textContent = "请先点击“查询”，再检测这次查询的全部账号 AT。";
+    return;
+  }
+  if (!accountFilteredTotal) {
+    $("account-export-feedback").textContent = "当前查询没有账号，请先调整筛选条件并点击“查询”。";
+    return;
+  }
+  accountTokenActionBusy = true;
+  button.disabled = true;
+  button.textContent = "停止测 AT";
+  try {
+    const params = currentAccountFilterParams();
+    const data = await api(`/api/accounts/token-check?${params}`, {method: "POST"});
+    accountTokenJobId = String(data.job?.job_id || "");
+    if (!accountTokenJobId) throw new Error("AT 检测任务未创建");
+    button.disabled = false;
+    updateAccountActionLabels();
+    renderAccountTaskProgress("token", data.job, tokenJobText(data.job));
+    pollAccountTokenJob();
+  } catch (error) {
+    $("account-export-feedback").textContent = `AT 检测失败：${error.message}`;
+  } finally {
+    accountTokenActionBusy = false;
+    updateAccountActionAvailability();
+  }
+}
+
+const offerCheckProgress = window.accountCheckProgress;
+const accountOfferProgress = offerCheckProgress.createPoller({
+  request: (signal) => api("/api/accounts/trial-eligibility/progress?summary=true", {signal}),
+  onSnapshot(job, previous) {
+    const active = offerCheckProgress.isActive(job);
+    const wasActive = offerCheckProgress.isActive(previous);
+    accountOfferJobId = active ? job.job_id : "";
+    accountOfferStopping = active && job.status === "stopping";
+    updateAccountActionAvailability();
+    const ended = wasActive && job?.job_id === previous.job_id && !active;
+    if (active || ended) {
+      renderAccountTaskProgress("offer", job, offerCheckProgress.describeOffer(job));
+    } else if (wasActive) {
+      renderAccountTaskProgress("offer", {...previous, status: "unavailable"},
+        "服务端已找不到原任务的最新进度。这里显示最后一次收到的计数。");
+    }
+    if (ended) markAccountFiltersDirty("可点击“查询”查看已保存的优惠结果。");
+  },
+  onUnavailable(previous) {
+    if (offerCheckProgress.isActive(previous)) {
+      renderAccountTaskProgress("offer", previous,
+        `状态暂未更新，正在重新连接 · ${offerCheckProgress.describeOffer(previous)}`);
+    }
+  },
+});
+
+function syncActiveAccountOfferJob() {
+  if (!accountOfferActionBusy) void accountOfferProgress.refresh();
+}
+
+async function startAccountOfferCheck() {
+  if (accountOfferActionBusy || accountOfferStopping) return;
+  const jobId = accountOfferJobId;
+  if (!jobId) {
+    if (accountFiltersDirty) {
+      $("account-export-feedback").textContent = "请先点击“查询”，再对结果检测优惠。";
+      return;
+    }
+    if (!accountFilteredTotal) {
+      $("account-export-feedback").textContent = "当前筛选没有账号，请先调整筛选条件。";
+      return;
+    }
+    if (!confirm(`将检测当前查询的全部 ${accountFilteredTotal} 个账号。会话失效会列为待维护。是否继续？`)) return;
+  }
+  accountOfferProgress.pause();
+  accountOfferActionBusy = true;
+  accountOfferStopping = Boolean(jobId);
+  updateAccountActionAvailability();
+  let needsSync = false;
+  try {
+    const endpoint = jobId
+      ? `/api/accounts/trial-eligibility/${encodeURIComponent(jobId)}/stop`
+      : `/api/accounts/trial-eligibility?${currentAccountFilterParams()}`;
+    const request = (signal) => api(endpoint, {method: "POST", signal});
+    const data = await (jobId ? offerCheckProgress.withTimeout(request) : request());
+    accountOfferProgress.track(data.job);
+  } catch (error) {
+    needsSync = true;
+    accountOfferStopping = false;
+    $("account-export-feedback").textContent = error.name === "AbortError"
+      ? "操作响应超时，正在查询服务端任务状态。"
+      : `${jobId ? "停止优惠检测" : "启动优惠检测"}失败：${error.message}`;
+  } finally {
+    accountOfferActionBusy = false;
+    updateAccountActionAvailability();
+    if (needsSync) syncActiveAccountOfferJob();
+  }
+}
+
+function healthJobText(job) {
+  if (!job) return "";
+  if (job.status === "failed") return `${job.stage || "账号测活失败"}${job.failure_message ? `：${job.failure_message}` : ""}`;
+  const done = Number(job.done || 0), total = Number(job.total || 0);
+  return `账号测活：${done} / ${total} · 正常 ${job.alive || 0} · 限流 ${job.limited || 0} · 失效 ${job.invalid || 0} · 需重登 ${job.reauth_required || 0} · 异常 ${Number(job.error || 0) + Number(job.failed || 0)}`;
+}
+
+async function syncActiveAccountHealthJob() {
+  if (accountHealthActionBusy) return;
+  try {
+    const data = await api("/api/accounts/health-check/progress");
+    const job = data.job;
+    if (job && ["queued", "running", "stopping"].includes(job.status)) {
+      accountHealthJobId = String(job.job_id || "");
+      renderAccountTaskProgress("health", job, healthJobText(job));
+      $("btn-account-health-check").disabled = !accountHealthJobId;
+      updateAccountActionAvailability();
+      clearTimeout(accountHealthPollTimer);
+      accountHealthPollTimer = setTimeout(pollAccountHealthJob, 300);
+    }
+  } catch (_) {}
+}
+
+async function pollAccountHealthJob() {
+  if (!accountHealthJobId) return;
+  try {
+    const data = await api("/api/accounts/health-check/progress");
+    const job = data.job;
+    if (!job || job.job_id !== accountHealthJobId) return;
+    renderAccountTaskProgress("health", job, healthJobText(job));
+    if (["completed", "stopped", "failed"].includes(job.status)) {
+      accountHealthJobId = "";
+      clearTimeout(accountHealthPollTimer);
+      accountHealthPollTimer = 0;
+      markAccountFiltersDirty("检测结果已更新，请点击“查询”刷新列表。");
+      return;
+    }
+  } catch (_) {}
+  accountHealthPollTimer = setTimeout(pollAccountHealthJob, 1200);
+}
+
+async function startAccountHealthCheck() {
+  const button = $("btn-account-health-check");
+  if (accountHealthActionBusy) return;
+  if (accountHealthJobId) {
+    accountHealthActionBusy = true;
+    button.disabled = true;
+    button.textContent = "正在停止测活…";
+    clearTimeout(accountHealthPollTimer);
+    accountHealthPollTimer = 0;
+    try {
+      const data = await api(`/api/accounts/health-check/${encodeURIComponent(accountHealthJobId)}/stop`, {method: "POST"});
+      renderAccountTaskProgress("health", data.job, healthJobText(data.job));
+    } catch (error) {
+      $("account-export-feedback").textContent = `停止测活失败：${error.message}`;
+    } finally {
+      accountHealthActionBusy = false;
+      pollAccountHealthJob();
+      button.disabled = false;
+      updateAccountActionAvailability();
+    }
+    return;
+  }
+  if (accountFiltersDirty) {
+    $("account-export-feedback").textContent = "请先点击“查询”，再对这次查询的全部结果测活。";
+    return;
+  }
+  if (!accountFilteredTotal) {
+    $("account-export-feedback").textContent = "当前查询没有账号，请先调整筛选条件并点击“查询”。";
+    return;
+  }
+  if (!confirm(`将测活当前查询条件下的全部 ${accountFilteredTotal} 个账号，不是只测当前页。测活会刷新过期 AT，并与优惠检测共用账号接口和代理通道。是否继续？`)) return;
+  accountHealthActionBusy = true;
+  button.disabled = true;
+  button.textContent = "停止测活";
+  try {
+    const params = currentAccountFilterParams();
+    const data = await api(`/api/accounts/health-check?${params}`, {method: "POST"});
+    accountHealthJobId = String(data.job?.job_id || "");
+    if (!accountHealthJobId) throw new Error("测活任务未创建");
+    button.disabled = false;
+    updateAccountActionAvailability();
+    renderAccountTaskProgress("health", data.job, healthJobText(data.job));
+    pollAccountHealthJob();
+  } catch (error) {
+    $("account-export-feedback").textContent = `测活失败：${error.message}`;
+  } finally {
+    accountHealthActionBusy = false;
+    updateAccountActionAvailability();
+  }
+}
+
+const smartCheckProgress = window.accountCheckProgress;
+const accountCombinedProgress = smartCheckProgress.createPoller({
+  request: (signal) => api("/api/accounts/combined-check/progress?summary=true", {signal}),
+  onSnapshot(job, previous) {
+    const active = smartCheckProgress.isActive(job);
+    const wasActive = smartCheckProgress.isActive(previous);
+    accountCombinedJobId = active ? job.job_id : "";
+    accountCombinedStopping = active && job.status === "stopping";
+    updateAccountActionAvailability();
+    if (active || (wasActive && job?.job_id === previous.job_id)) {
+      renderAccountTaskProgress("combined", job, smartCheckProgress.describe(job));
+    } else if (wasActive) {
+      renderAccountTaskProgress("combined", {...previous, status: "unavailable"},
+        "服务端已找不到原任务的最新进度。这里显示最后一次收到的计数。");
+    }
+    if (wasActive && !active && accountAppliedParams) void loadAccounts();
+  },
+  onUnavailable(previous) {
+    if (smartCheckProgress.isActive(previous)) {
+      renderAccountTaskProgress("combined", previous,
+        `状态暂未更新，正在重新连接 · ${smartCheckProgress.describe(previous)}`);
+    }
+  },
+});
+
+function syncActiveAccountCombinedJob() {
+  if (!accountCombinedActionBusy) void accountCombinedProgress.refresh();
+}
+
+async function startAccountCombinedCheck() {
+  if (accountCombinedActionBusy || accountCombinedStopping) return;
+  const jobId = accountCombinedJobId;
+  if (!jobId) {
+    if (accountFiltersDirty) {
+      $("account-export-feedback").textContent = "请先点击“查询”，再对这次查询的全部结果运行智能测试。";
+      return;
+    }
+    if (!accountFilteredTotal) {
+      $("account-export-feedback").textContent = "当前查询没有账号，请先调整筛选条件并点击“查询”。";
+      return;
+    }
+    if (!confirm(`将对当前查询条件下的全部 ${accountFilteredTotal} 个账号运行智能测试：第1步校验 AT，AT 通过即确认账号存活；第2步仅处理失效 AT，优先静默刷新，仍无效则重登并再次验证。当天已正常检测且凭据未变化的账号会直接跳过。智能测试不会检测优惠；优惠请手动点击“检测优惠”。是否继续？`)) return;
+  }
+  accountCombinedProgress.pause();
+  accountCombinedActionBusy = true;
+  accountCombinedStopping = Boolean(jobId);
+  updateAccountActionAvailability();
+  let needsSync = false;
+  try {
+    const endpoint = jobId
+      ? `/api/accounts/combined-check/${encodeURIComponent(jobId)}/stop`
+      : `/api/accounts/combined-check?${currentAccountFilterParams()}`;
+    const data = await smartCheckProgress.withTimeout((signal) => api(endpoint, {method: "POST", signal}));
+    accountCombinedProgress.track(data.job);
+  } catch (error) {
+    needsSync = true;
+    accountCombinedStopping = false;
+    $("account-export-feedback").textContent = error.name === "AbortError"
+      ? "操作响应超时，正在查询服务端任务状态。"
+      : `${jobId ? "停止智能测试" : "启动智能测试"}失败：${error.message}`;
+  } finally {
+    accountCombinedActionBusy = false;
+    updateAccountActionAvailability();
+    if (needsSync) syncActiveAccountCombinedJob();
+  }
+}
+
+function planJobText(job) {
+  if (!job) return "";
+  if (job.status === "preparing") return job.stage || "正在读取当前筛选账号…";
+  if (job.status === "failed") return `${job.stage || "套餐检测启动失败"}${job.error ? `：${job.error}` : ""}`;
+  const done = Number(job.done || 0), total = Number(job.total || 0);
+  const failedItem = [...(Array.isArray(job.items) ? job.items : [])]
+    .reverse()
+    .find(item => item?.status === "failed" && item?.error);
+  const completedItem = [...(Array.isArray(job.items) ? job.items : [])]
+    .reverse()
+    .find(item => Number(item?.elapsed_seconds || 0) > 0);
+  const reason = failedItem ? ` · 最近失败原因：${String(failedItem.error).slice(0, 180)}` : "";
+  const elapsed = completedItem
+    ? ` · 最近一个耗时 ${Number(completedItem.elapsed_seconds).toFixed(1)} 秒`
+    : "";
+  const stage = job.stage && !["套餐检测运行中", "套餐检测完成"].includes(job.stage)
+    ? ` · ${String(job.stage).slice(0, 240)}` : "";
+  return `套餐检测：${done} / ${total} · PLUS ${job.plus || 0} · FREE ${job.free || 0} · 其他套餐 ${job.other || 0} · 失败 ${job.failed || 0}${stage}${elapsed}${reason}`;
+}
+
+async function syncActiveAccountPlanJob() {
+  if (accountPlanActionBusy) return;
+  try {
+    const data = await api("/api/accounts/plan-check/progress");
+    const job = data.job;
+    if (job && ["preparing", "queued", "running", "stopping"].includes(job.status)) {
+      accountPlanJobId = String(job.job_id || "");
+      renderAccountTaskProgress("plan", job, planJobText(job));
+      $("btn-account-plan-check").disabled = !accountPlanJobId;
+      updateAccountActionAvailability();
+      clearTimeout(accountPlanPollTimer);
+      accountPlanPollTimer = setTimeout(pollAccountPlanJob, 300);
+    }
+  } catch (_) {}
+}
+
+async function pollAccountPlanJob() {
+  if (!accountPlanJobId) return;
+  try {
+    const data = await api("/api/accounts/plan-check/progress");
+    const job = data.job;
+    if (!job || job.job_id !== accountPlanJobId) return;
+    renderAccountTaskProgress("plan", job, planJobText(job));
+    if (["completed", "stopped", "failed"].includes(job.status)) {
+      accountPlanJobId = "";
+      clearTimeout(accountPlanPollTimer);
+      accountPlanPollTimer = 0;
+      if (!accountFiltersDirty) {
+        await loadAccounts();
+        $("account-export-feedback").textContent = "已确认 PLUS 的账号已从 FREE 库移出。";
+      } else {
+        markAccountFiltersDirty("套餐结果已更新，请点击“查询”应用已修改的筛选条件。");
+      }
+      return;
+    }
+  } catch (_) {}
+  accountPlanPollTimer = setTimeout(pollAccountPlanJob, 1200);
+}
+
+async function startAccountPlanCheck() {
+  const button = $("btn-account-plan-check");
+  if (accountPlanActionBusy) return;
+  if (accountPlanJobId) {
+    accountPlanActionBusy = true;
+    button.disabled = true;
+    button.textContent = "正在停止套餐检测…";
+    clearTimeout(accountPlanPollTimer);
+    accountPlanPollTimer = 0;
+    try {
+      const data = await api(`/api/accounts/plan-check/${encodeURIComponent(accountPlanJobId)}/stop`, {method: "POST"});
+      renderAccountTaskProgress("plan", data.job, planJobText(data.job));
+    } catch (error) {
+      $("account-export-feedback").textContent = `停止套餐检测失败：${error.message}`;
+    } finally {
+      accountPlanActionBusy = false;
+      pollAccountPlanJob();
+      button.disabled = false;
+      updateAccountActionLabels();
+    }
+    return;
+  }
+  if (accountFiltersDirty) {
+    $("account-export-feedback").textContent = "请先点击“查询”，再检测这次查询的全部账号套餐。";
+    return;
+  }
+  if (!accountFilteredTotal) {
+    $("account-export-feedback").textContent = "当前查询没有账号，请先调整筛选条件并点击“查询”。";
+    return;
+  }
+  if (!confirm(`将检测当前查询条件下的全部 ${accountFilteredTotal} 个账号套餐，不是只检测当前页。成功读取官方套餐信息时会同步把账号状态更新为正常；网络或其他检测失败不会误判账号失效。是否继续？`)) return;
+  accountPlanActionBusy = true;
+  button.disabled = true;
+  button.textContent = "停止套餐检测";
+  try {
+    const params = currentAccountFilterParams();
+    const data = await api(`/api/accounts/plan-check?${params}`, {method: "POST"});
+    accountPlanJobId = String(data.job?.job_id || "");
+    if (!accountPlanJobId) throw new Error("套餐检测任务未创建");
+    button.disabled = false;
+    updateAccountActionLabels();
+    renderAccountTaskProgress("plan", data.job, planJobText(data.job));
+    pollAccountPlanJob();
+  } catch (error) {
+    $("account-export-feedback").textContent = `套餐检测失败：${error.message}`;
+  } finally {
+    accountPlanActionBusy = false;
+    updateAccountActionAvailability();
+  }
+}
+
+function currentAccountFilterParams() {
+  return new URLSearchParams(accountAppliedParams || buildAccountParams(accountAppliedMode));
+}
+
+async function exportFilteredAccounts() {
+  if (accountExportController) {
+    accountExportController.abort();
+    $("account-export-feedback").textContent = "正在停止导出…";
+    return;
+  }
+  if (accountExportCountBusy) return;
+  if (accountFiltersDirty) {
+    $("account-export-feedback").textContent = "请先点击“查询”，再导出这次查询的全部结果。";
+    return;
+  }
+  const format = $("account-export-format").value;
+  const meta = ACCOUNT_EXPORT_FORMATS[format] || ACCOUNT_EXPORT_FORMATS.security;
+  const params = currentAccountFilterParams();
+  params.set("format", format);
+  params.set("scope", "current");
+  const feedback = $("account-export-feedback");
+  const controller = new AbortController();
+  accountExportCountBusy = true;
+  $("account-export-format").disabled = true;
+  updateAccountActionAvailability();
+  try {
+    const result = await api(`/api/accounts/export/count?${params}`, {signal: controller.signal});
+    const count = Number(result.exported || 0);
+    if (!count) throw new Error(meta.missing);
+    const skipped = Math.max(0, accountFilteredTotal - count);
+    accountExportPreflight = {...meta, format, count, skipped, params: params.toString()};
+    const minimum = Math.max(1, Math.ceil(count / 1000));
+    const suggested = Math.max(minimum, Math.min(count, 10000));
+    const input = $("account-export-group-size");
+    input.min = String(minimum);
+    input.max = String(count);
+    input.value = String(suggested);
+    $("account-export-summary").textContent = format === "auth_json"
+      ? `当前筛选共 ${accountFilteredTotal.toLocaleString("zh-CN")} 个账号，可导出 ${count.toLocaleString("zh-CN")} 个 Sub2API JSON 账号配置${skipped ? `；会跳过 ${skipped.toLocaleString("zh-CN")} 个缺少 OAuth Token 的账号` : ""}。`
+      : `当前筛选共 ${accountFilteredTotal.toLocaleString("zh-CN")} 个账号，可导出 ${count.toLocaleString("zh-CN")} 个具备${meta.label}的账号${skipped ? `；会跳过 ${skipped.toLocaleString("zh-CN")} 个缺少对应字段的账号` : ""}。`;
+    $("account-export-dialog-error").hidden = true;
+    updateAccountExportPreview();
+    $("account-export-dialog").showModal();
+    requestAnimationFrame(() => input.select());
+  } catch (error) {
+    feedback.textContent = error?.name === "AbortError" ? "已停止导出统计。" : `导出统计失败：${error.message}`;
+  } finally {
+    accountExportCountBusy = false;
+    $("account-export-format").disabled = false;
+    updateAccountActionAvailability();
+  }
+}
+
+function updateAccountExportPreview() {
+  const state = accountExportPreflight;
+  if (!state) return;
+  const input = $("account-export-group-size");
+  const groupSize = Math.floor(Number(input.value));
+  const minimum = Number(input.min || 1);
+  const error = $("account-export-dialog-error");
+  if (!Number.isSafeInteger(groupSize) || groupSize < minimum || groupSize > state.count) {
+    error.textContent = `每组数量请输入 ${minimum.toLocaleString("zh-CN")} 到 ${state.count.toLocaleString("zh-CN")} 之间的整数。`;
+    error.hidden = false;
+    $("account-export-submit").disabled = true;
+    $("account-export-preview").textContent = "";
+    return;
+  }
+  error.hidden = true;
+  $("account-export-submit").disabled = false;
+  const groups = Math.ceil(state.count / groupSize);
+  const firstEnd = Math.min(groupSize, state.count);
+  const lastStart = (groups - 1) * groupSize + 1;
+  const lastExample = groups > 1 ? `；最后一组：${lastStart}-${state.count} ${state.fileLabel}.${state.extension}` : "";
+  $("account-export-preview").textContent = `将直接下载 ${groups.toLocaleString("zh-CN")} 个 ${state.extension.toUpperCase()} 文件。命名示例：1-${firstEnd} ${state.fileLabel}.${state.extension}${lastExample}`;
+}
+
+async function runGroupedAccountExport(state, groupSize) {
+  const controller = new AbortController();
+  accountExportController = controller;
+  $("account-export-format").disabled = true;
+  $("account-export-submit").disabled = true;
+  $("btn-account-export").disabled = false;
+  updateAccountActionLabels();
+  const feedback = $("account-export-feedback");
+  const params = new URLSearchParams(state.params);
+  const groups = Math.ceil(state.count / groupSize);
+  try {
+    for (let groupIndex = 1; groupIndex <= groups; groupIndex += 1) {
+      if (controller.signal.aborted) throw new DOMException("导出已停止", "AbortError");
+      params.set("compressed", "false");
+      params.set("group_size", String(groupSize));
+      params.set("group_index", String(groupIndex));
+      const first = (groupIndex - 1) * groupSize + 1;
+      const last = Math.min(groupIndex * groupSize, state.count);
+      $("account-export-summary").textContent = `正在下载第 ${groupIndex.toLocaleString("zh-CN")} / ${groups.toLocaleString("zh-CN")} 组（${first.toLocaleString("zh-CN")}-${last.toLocaleString("zh-CN")}）…`;
+      feedback.textContent = `正在导出第 ${groupIndex} / ${groups} 个 ${state.extension.toUpperCase()}…`;
+      const response = await fetch(`/api/accounts/export?${params}`, {signal: controller.signal});
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.detail || detail.message || `请求失败（${response.status}）`);
+      }
+      const blob = await readAccountExportBlob(response, controller.signal, ({received, elapsed}) => {
+        const megabytes = (received / 1024 / 1024).toFixed(received >= 10 * 1024 * 1024 ? 1 : 2);
+        $("account-export-summary").textContent = `正在下载第 ${groupIndex.toLocaleString("zh-CN")} / ${groups.toLocaleString("zh-CN")} 组（${first.toLocaleString("zh-CN")}-${last.toLocaleString("zh-CN")}）· 已接收 ${megabytes} MB · ${elapsed} 秒`;
+      });
+      if (controller.signal.aborted) throw new DOMException("导出已停止", "AbortError");
+      const filename = `${first}-${last} ${state.fileLabel}.${state.extension}`;
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = filename;
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    }
+    $("account-export-summary").textContent = `已直接下载 ${groups.toLocaleString("zh-CN")} 个 ${state.extension.toUpperCase()}，共 ${state.count.toLocaleString("zh-CN")} 个${state.label}。`;
+    feedback.textContent = `导出完成：${state.count.toLocaleString("zh-CN")} 个${state.label}，共 ${groups.toLocaleString("zh-CN")} 个 ${state.extension.toUpperCase()}。`;
+    $("account-export-dialog").close();
+  } catch (error) {
+    feedback.textContent = error?.name === "AbortError" ? "已停止导出。" : `导出失败：${error.message}`;
+  } finally {
+    if (accountExportController === controller) accountExportController = null;
+    $("account-export-format").disabled = false;
+    $("account-export-submit").disabled = false;
+    updateAccountActionAvailability();
+  }
+}
+
+async function readAccountExportBlob(response, signal, onProgress) {
+  if (!response.body?.getReader) return response.blob();
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  const started = Date.now();
+  const report = () => onProgress({received, elapsed: Math.max(0, Math.floor((Date.now() - started) / 1000))});
+  const timer = setInterval(report, 1000);
+  report();
+  try {
+    while (true) {
+      if (signal.aborted) throw new DOMException("导出已停止", "AbortError");
+      const {done, value} = await reader.read();
+      if (done) break;
+      if (value?.byteLength) {
+        chunks.push(value);
+        received += value.byteLength;
+        report();
+      }
+    }
+  } finally {
+    clearInterval(timer);
+  }
+  return new Blob(chunks, {type: response.headers.get("Content-Type") || "application/octet-stream"});
+}
+
+$("account-export-group-size").addEventListener("input", updateAccountExportPreview);
+$("account-export-dialog").addEventListener("close", () => { accountExportPreflight = null; });
+$("account-export-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const state = accountExportPreflight;
+  const groupSize = Math.floor(Number($("account-export-group-size").value));
+  const minimum = Number($("account-export-group-size").min || 1);
+  if (!state || !Number.isSafeInteger(groupSize) || groupSize < minimum || groupSize > state.count) {
+    updateAccountExportPreview();
+    return;
+  }
+  runGroupedAccountExport(state, groupSize);
+});
+
+// ---------- 完整会话 JSON 导入 ----------
+const accountSessionImportDialog = $("account-session-import-dialog");
+let accountSessionImportValidatedText = "";
+let accountSessionImportBusy = false;
+
+function resetAccountSessionImportValidation(message = "尚未检测") {
+  accountSessionImportValidatedText = "";
+  $("account-session-import-summary").textContent = message;
+  $("account-session-import-summary").className = "account-session-import-summary";
+  $("account-session-import-diagnostics").replaceChildren();
+  $("account-session-import-submit").disabled = true;
+  $("account-session-import-error").hidden = true;
+}
+
+function renderAccountSessionImportResult(data, imported = false) {
+  const total = Number(data.total || 0);
+  const valid = Number(data.valid || 0);
+  const invalid = Number(data.invalid || 0);
+  const duplicate = Number(data.duplicate || 0);
+  const summary = $("account-session-import-summary");
+  summary.className = `account-session-import-summary ${invalid ? "bad" : "ok"}`;
+  summary.textContent = imported
+    ? `导入完成：新增 ${Number(data.added || 0)}，更新 ${Number(data.updated || 0)}，跳过 ${Number(data.skipped || 0)}。`
+    : `检测 ${total} 条：完整 ${valid} 条，无效 ${invalid} 条${duplicate ? `（含重复 ${duplicate} 条）` : ""}。`;
+  const diagnostics = Array.isArray(data.diagnostics) ? data.diagnostics : [];
+  $("account-session-import-diagnostics").innerHTML = diagnostics.length
+    ? `<ol>${diagnostics.map((item) => `<li><strong>第 ${Number(item.index || 0)} 条${item.email ? ` · ${esc(item.email)}` : ""}</strong><span>${esc((item.errors || []).join("；") || item.status || "无效")}</span></li>`).join("")}</ol>`
+    : "";
+}
+
+async function requestAccountSessionImport(dryRun) {
+  const response = await fetch("/api/accounts/session-import", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text: $("account-session-import-text").value, dry_run: dryRun}),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok && !Array.isArray(data.diagnostics)) {
+    throw new Error(data.detail || data.message || `请求失败（${response.status}）`);
+  }
+  return {response, data};
+}
+
+async function checkAccountSessionImport() {
+  if (accountSessionImportBusy) return;
+  const text = $("account-session-import-text").value.trim();
+  if (!text) {
+    resetAccountSessionImportValidation("请粘贴或选择完整会话 JSON 文件。");
+    return;
+  }
+  accountSessionImportBusy = true;
+  $("account-session-import-check").disabled = true;
+  $("account-session-import-check").textContent = "检测中…";
+  $("account-session-import-error").hidden = true;
+  try {
+    const {data} = await requestAccountSessionImport(true);
+    renderAccountSessionImportResult(data, false);
+    if (data.ok && Number(data.valid || 0) > 0 && Number(data.invalid || 0) === 0) {
+      accountSessionImportValidatedText = text;
+      $("account-session-import-submit").disabled = false;
+    } else {
+      accountSessionImportValidatedText = "";
+      $("account-session-import-submit").disabled = true;
+    }
+  } catch (error) {
+    resetAccountSessionImportValidation("检测失败");
+    $("account-session-import-error").textContent = error.message;
+    $("account-session-import-error").hidden = false;
+  } finally {
+    accountSessionImportBusy = false;
+    $("account-session-import-check").disabled = false;
+    $("account-session-import-check").textContent = "检测 AT + SC + 资料";
+  }
+}
+
+$("btn-account-session-import").addEventListener("click", () => {
+  $("account-session-import-text").value = "";
+  $("account-session-import-file").value = "";
+  resetAccountSessionImportValidation();
+  accountSessionImportDialog.showModal();
+});
+
+$("account-session-import-text").addEventListener("input", () => {
+  if ($("account-session-import-text").value.trim() !== accountSessionImportValidatedText) {
+    resetAccountSessionImportValidation("内容已变化，请重新检测。");
+  }
+});
+
+$("account-session-import-file").addEventListener("change", async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (file.size > 32 * 1024 * 1024) {
+    resetAccountSessionImportValidation("文件超过 32 MB，未读取。");
+    return;
+  }
+  try {
+    $("account-session-import-text").value = await file.text();
+    resetAccountSessionImportValidation(`已读取 ${file.name}，请点击检测。`);
+  } catch (_) {
+    resetAccountSessionImportValidation("文件读取失败，请重新选择。");
+  }
+});
+
+$("account-session-import-check").addEventListener("click", checkAccountSessionImport);
+$("account-session-import-submit").addEventListener("click", async () => {
+  if (accountSessionImportBusy) return;
+  const text = $("account-session-import-text").value.trim();
+  if (!text || text !== accountSessionImportValidatedText) {
+    resetAccountSessionImportValidation("内容已变化，请重新检测。");
+    return;
+  }
+  accountSessionImportBusy = true;
+  $("account-session-import-check").disabled = true;
+  $("account-session-import-submit").disabled = true;
+  $("account-session-import-submit").textContent = "导入中…";
+  $("account-session-import-error").hidden = true;
+  try {
+    const {response, data} = await requestAccountSessionImport(false);
+    renderAccountSessionImportResult(data, response.ok);
+    if (!response.ok) throw new Error(data.detail || data.message || "会话导入失败");
+    accountSessionImportValidatedText = "";
+    $("account-session-import-text").value = "";
+    $("account-session-import-file").value = "";
+    $("account-export-feedback").textContent = data.message || "完整会话已导入。";
+    if (!accountFiltersDirty) await loadAccounts();
+    await refreshStatus();
+  } catch (error) {
+    $("account-session-import-error").textContent = error.message;
+    $("account-session-import-error").hidden = false;
+    if (text === accountSessionImportValidatedText) $("account-session-import-submit").disabled = false;
+  } finally {
+    accountSessionImportBusy = false;
+    $("account-session-import-check").disabled = false;
+    $("account-session-import-submit").textContent = "确认导入";
+  }
+});
+
+async function deleteFilteredAccounts() {
+  if (accountDeleteBusy) return;
+  if (accountFiltersDirty || !Number.isFinite(accountFilteredTotal) || accountFilteredTotal <= 0) {
+    $("account-export-feedback").textContent = "请先点击“查询”，再删除当前筛选的全部账号。";
+    return;
+  }
+  const pages = Math.max(1, Math.ceil(accountFilteredTotal / 50));
+  if (!confirm(`确定永久删除当前筛选的全部 ${accountFilteredTotal} 个账号吗？本次包含 ${pages} 页，不只是当前页；删除后无法在面板恢复。`)) return;
+
+  accountDeleteBusy = true;
+  updateAccountActionAvailability();
+  try {
+    const params = currentAccountFilterParams();
+    const data = await api("/api/accounts/delete-filtered", {
+      method: "POST",
+      body: {
+        q: params.get("q") || "",
+        status: params.get("status") || "",
+        registration_status: params.get("registration_status") || "",
+        registered_age: params.get("registered_age") || "",
+        registered_date: params.get("registered_date") || "",
+        offer_status: params.get("offer_status") || "",
+        exit_country: params.get("exit_country") || "",
+        group: params.get("group") || "",
+        expected_count: accountFilteredTotal,
+      },
+    });
+    accountPage = 1;
+    accountCurrentPageKeys = [];
+    $("account-export-feedback").textContent = data.message || `已删除当前筛选的 ${data.deleted || 0} 个账号。`;
+    await loadAccounts();
+  } catch (error) {
+    $("account-export-feedback").textContent = `删除当前筛选失败：${error.message}`;
+  } finally {
+    accountDeleteBusy = false;
+    updateAccountActionAvailability();
+  }
+}
+
+function renderAccountPageNumbers(page, pages) {
+  $("page-numbers").innerHTML = Array.from({length: pages}, (_, index) => {
+    const number = index + 1;
+    const current = number === page;
+    return `<button class="btn" type="button" data-account-page="${number}" aria-label="第 ${number} 页"${current ? ' aria-current="page" disabled' : ''}>${number}</button>`;
+  }).join("");
+}
+
+async function loadAccounts() {
+  const sequence = ++accountRequestSequence;
+  accountCurrentPageKeys = [];
+  updateAccountActionAvailability();
+  if (accountRequestController) accountRequestController.abort();
+  accountRequestController = new AbortController();
+  const controller = accountRequestController;
+  const params = currentAccountFilterParams();
+  params.set("page", String(accountPage));
+  // page_size: "50" keeps the account table intentionally bounded.
+  params.set("page_size", "50");
+  let data;
+  let queryTimedOut = false;
+  const queryStartedAt = performance.now();
+  const queryTimer = setTimeout(() => {
+    queryTimedOut = true;
+    controller.abort();
+  }, ACCOUNT_QUERY_TIMEOUT_MS);
+  const requestMode = accountAppliedMode;
+  const queryLabel = requestMode === "search" ? "搜索" : "查询";
+  const feedback = requestMode === "search" ? $("account-export-feedback") : $("account-query-feedback");
+  const activeButton = requestMode === "search" ? $("btn-query") : $("btn-account-filter-query");
+  activeButton.disabled = true;
+  activeButton.textContent = requestMode === "search" ? "搜索中…" : "查询中…";
+  $("accounts-wrap").setAttribute("aria-busy", "true");
+  feedback.dataset.state = "loading";
+  feedback.textContent = `${queryLabel}中：正在读取账号索引…`;
+  try {
+    data = await api(`/api/accounts?${params}`, {signal: controller.signal});
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      if (queryTimedOut && sequence === accountRequestSequence) {
+        const seconds = Math.round(ACCOUNT_QUERY_TIMEOUT_MS / 1000);
+        $("accounts-wrap").innerHTML = `<p class="empty">${queryLabel}超过 ${seconds} 秒，已停止本次请求。请稍后重试。</p>`;
+        $("accounts-pager").hidden = true;
+        feedback.dataset.state = "error";
+        feedback.textContent = `${queryLabel}超时，按钮已恢复；不会在后台继续重复查询。`;
+      }
+      return;
+    }
+    if (sequence !== accountRequestSequence) return;
+    $("accounts-wrap").innerHTML = `<p class="empty">${esc(err.message)}</p>`;
+    $("accounts-pager").hidden = true;
+    feedback.dataset.state = "error";
+    feedback.textContent = `${queryLabel}失败：${err.message}`;
+    return;
+  } finally {
+    clearTimeout(queryTimer);
+    if (sequence === accountRequestSequence) {
+      activeButton.disabled = false;
+      activeButton.textContent = requestMode === "search" ? "搜索" : "查询";
+      $("accounts-wrap").removeAttribute("aria-busy");
+      accountRequestController = null;
+    }
+  }
+  if (sequence !== accountRequestSequence) return;
+  accountFiltersDirty = false;
+  accountFilteredTotal = Number(data.total || 0);
+  updateAccountFilterCounts(data);
+  const queryElapsed = Math.max(0, performance.now() - queryStartedAt);
+  feedback.dataset.state = "success";
+  feedback.textContent = `${queryLabel}完成：共 ${accountFilteredTotal.toLocaleString("zh-CN")} 个账号，耗时 ${queryElapsed < 1000 ? `${Math.round(queryElapsed)} 毫秒` : `${(queryElapsed / 1000).toFixed(1)} 秒`}。`;
+  const pageCount = Math.max(1, Math.ceil((data.total || 0) / (data.page_size || 50)));
+  if (accountPage > pageCount) { accountPage = pageCount; return loadAccounts(); }
+  const items = data.items || [];
+  accountCurrentPageKeys = items.map((row) => String(row.delete_key || "").trim()).filter(Boolean);
+  updateAccountActionAvailability();
+  if (!items.length) {
+    $("accounts-wrap").innerHTML = '<p class="empty">没有匹配的账号。</p>';
+    $("accounts-pager").hidden = true;
+    return;
+  }
+  const healthTag = (row) => {
+    const h = String(row.health_status || "unknown");
+    const probeError = String(row.health_probe_error || row.health_check_hint || "").trim();
+    if (probeError && ["alive", "limited"].includes(h)) {
+      return `<span class="tag warn">${h === "alive" ? "上次正常 / 本次异常" : "限流 / 本次异常"}</span>`;
+    }
+    const cls = h === "alive" ? "ok" : h === "invalid" ? "bad"
+      : h === "limited" || h === "reauth_required" || h === "registration_incomplete" || h === "error" ? "warn" : "";
+    const label = {alive: "检测正常", limited: "限流", invalid: "失效", reauth_required: "AT失效 / 需重登", registration_incomplete: "注册未完成", error: "异常", unknown: "未检测"};
+    return `<span class="tag ${cls}">${esc(label[h] || h || "未检测")}</span>`;
+  };
+  const networkExitText = (row) => {
+    const exit = row.network_exit || {};
+    if (!exit.ok || !exit.ip) {
+      const code = String(row.proxy_country || "").toUpperCase();
+      const names = {PH: "菲律宾", IN: "印度", JP: "日本", VN: "越南", ID: "印度尼西亚"};
+      return names[code] ? `${names[code]}代理 · 出口未测` : "";
+    }
+    const code = String(exit.country || "").toUpperCase();
+    const name = String(exit.country_name || "");
+    const country = name && code && name !== code ? `${name}（${code}）` : (name || code);
+    return [country, String(exit.ip)].filter(Boolean).join(" · ");
+  };
+  const offerTag = (row) => {
+    const status = ["eligible", "discount", "ineligible"].includes(row.trial_eligibility_status)
+      ? row.trial_eligibility_status : "pending";
+    const labels = {eligible: "0元", discount: "半价", ineligible: "无优惠", pending: "待检测"};
+    const cls = status === "eligible" ? "ok" : status === "discount" ? "warn" : "";
+    return `<span class="tag ${cls}">${labels[status]}</span>`;
+  };
+  $("accounts-wrap").innerHTML = `<table>
+    <thead><tr>
+      <th>邮箱</th><th>健康</th><th>注册状态</th><th>账+密+2FA</th><th>密码</th>
+       <th>2FA</th><th>Token</th><th>套餐</th><th>优惠</th><th>已注册时间</th><th>操作</th>
+    </tr></thead>
+    <tbody>${items.map((r) => `<tr>
+      <td class="mono">${esc(r.email)}</td>
+      <td title="${esc(r.health_error || r.health_probe_error || r.health_check_hint || '')}">${healthTag(r)}</td>
+      <td><span class="${r.recovery_pending || r.recovery_disposition === 'recycled' ? 'tag warn' : ''}">${esc(r.registration_state_label || r.registration_state || "—")}</span>${networkExitText(r) ? `<span class="account-network-exit">${esc(networkExitText(r))}</span>` : ""}${r.recovery_hint ? `<div class="account-recovery-note">${esc(r.recovery_hint)}</div>` : ""}${r.recovery_error ? `<div class="account-recovery-error">最近原因：${esc(r.recovery_error)}</div>` : ""}</td>
+      <td><button class="btn account-credential-btn" type="button" data-account-key="${esc(r.delete_key || '')}" data-credential-field="security_line" ${r.has_password && r.has_totp ? '' : 'disabled'} title="${r.has_password && r.has_totp ? '复制账号----密码----2FA' : '该账号缺少密码或 2FA'}">${r.has_password && r.has_totp ? '复制' : '缺失'}</button></td>
+      <td><button class="btn account-credential-btn" type="button" data-account-key="${esc(r.delete_key || '')}" data-credential-field="password" ${r.has_password ? '' : 'disabled'} title="${r.has_password ? '点击复制完整密码' : '该账号没有已保存的密码'}">${esc(r.has_password ? (r.password_masked || '密码') : '缺失')}</button></td>
+      <td><button class="btn account-credential-btn" type="button" data-account-key="${esc(r.delete_key || '')}" data-credential-field="totp_code" ${r.has_totp ? '' : 'disabled'} title="${r.has_totp ? '点击获取当前 2FA 验证码；显示后再点一次复制' : '该账号没有已保存的 2FA'}">${r.has_totp ? '获取' : '缺失'}</button></td>
+      <td><button class="btn account-credential-btn" type="button" data-account-key="${esc(r.delete_key || '')}" data-credential-field="access_token" ${r.has_access_token ? '' : 'disabled'} title="${r.has_access_token ? '点击复制完整 Access Token' : '该账号没有 AT'}">${r.has_access_token ? 'AT' : '缺失'}</button></td>
+      <td>${esc(r.registration_state === "registration_incomplete" && !r.has_access_token ? "—" : r.plan_type || "—")}</td>
+       <td>${offerTag(r)}</td>
+      <td class="mono registered-age-cell" data-registered-age="${esc(r.registered_at || '')}" data-registration-state="${esc(r.registration_state || '')}" title="${esc(registeredAtTitle(r.registered_at, r.registration_state))}">${registeredAgeText(r.registered_at, r.registration_state)}</td>
+      <td><div class="account-actions">${r.recovery_pending && !r.has_registration_profile && r.registration_profile_required ? `<button class="btn primary" data-recovery-action="profile">补全全部资料</button>` : ''}<button class="btn account-row-action" type="button" data-account-row-action="combined" data-account-key="${esc(r.delete_key || '')}" data-account-email="${esc(r.email || '')}" data-row-label="智能测试">智能测试</button><button class="btn account-row-action" type="button" data-account-row-action="offer" data-account-key="${esc(r.delete_key || '')}" data-account-email="${esc(r.email || '')}" data-row-label="测优惠">测优惠</button><button class="btn account-row-action" type="button" data-account-row-action="plan" data-account-key="${esc(r.delete_key || '')}" data-account-email="${esc(r.email || '')}" data-row-label="测套餐">测套餐</button></div></td>
+    </tr>`).join("")}</tbody></table>`;
+
+  const pages = Math.max(1, Math.ceil(data.total / data.page_size));
+  $("accounts-pager").hidden = pages <= 1;
+  renderAccountPageNumbers(data.page, pages);
+  $("page-info").textContent = `第 ${data.page} / ${pages} 页，共 ${data.total} 条`;
+  $("page-prev").disabled = data.page <= 1;
+  $("page-next").disabled = data.page >= pages;
+  updateAccountActionAvailability();
+}
+
+$("btn-query").addEventListener("click", () => queueAccountFilterLoad("search"));
+$("btn-account-filter-query").addEventListener("click", () => queueAccountFilterLoad("filters"));
+$("btn-account-token-check").addEventListener("click", startAccountTokenCheck);
+$("btn-account-offer-check").addEventListener("click", startAccountOfferCheck);
+$("btn-account-health-check").addEventListener("click", startAccountHealthCheck);
+$("btn-account-combined-check").addEventListener("click", startAccountCombinedCheck);
+$("btn-account-plan-check").addEventListener("click", startAccountPlanCheck);
+$("q-accounts").addEventListener("input", () => {
+  if (accountAppliedMode === "search") {
+    markAccountFiltersDirty("搜索内容已改变，请点击“搜索”后再检测、测活或导出。");
+  } else {
+    $("account-export-feedback").textContent = "搜索内容已改变；当前筛选查询结果不受影响，点击“搜索”后才按邮箱搜索。";
+  }
+});
+for (const id of ["account-registration-filter", "account-health-filter", "account-age-filter", "account-date-filter", "account-offer-filter", "account-exit-country-filter"]) {
+  $(id).addEventListener("change", () => {
+    if (id !== "account-date-filter") resetAccountAvailableDates();
+    if (accountAppliedMode === "filters") markAccountFiltersDirty();
+    else {
+      $("account-query-feedback").dataset.state = "";
+      $("account-query-feedback").textContent = "筛选条件已改变，点击“查询”后应用。";
+    }
+  });
+}
+$("account-date-filter").addEventListener("focus", () => refreshAccountAvailableDates());
+$("btn-account-export").addEventListener("click", exportFilteredAccounts);
+$("btn-account-delete-filtered").addEventListener("click", deleteFilteredAccounts);
+$("page-prev").addEventListener("click", () => { accountPage = Math.max(1, accountPage - 1); loadAccounts(); });
+$("page-next").addEventListener("click", () => { accountPage += 1; loadAccounts(); });
+$("page-numbers").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-account-page]");
+  if (!button || button.disabled) return;
+  const page = Number(button.dataset.accountPage);
+  if (!Number.isInteger(page) || page < 1 || page === accountPage) return;
+  accountPage = page;
+  loadAccounts();
+});
+
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest(".account-row-action");
+  if (!button || button.disabled) return;
+  const action = button.dataset.accountRowAction;
+  const key = button.dataset.accountKey;
+  const email = button.dataset.accountEmail || "该账号";
+  if (!key || !["combined", "offer", "plan"].includes(action)) return;
+  if (accountTokenJobId || accountOfferJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId
+    || accountTokenActionBusy || accountOfferActionBusy || accountHealthActionBusy || accountCombinedActionBusy || accountPlanActionBusy) {
+    $("account-export-feedback").textContent = "已有账号检测任务正在运行，请等待结束。";
+    return;
+  }
+  const isPlan = action === "plan";
+  const isOffer = action === "offer";
+  if (isPlan) accountPlanActionBusy = true;
+  else if (isOffer) {
+    accountOfferProgress.pause();
+    accountOfferActionBusy = true;
+  }
+  else {
+    accountCombinedProgress.pause();
+    accountCombinedActionBusy = true;
+  }
+  button.textContent = isPlan ? "套餐检测中…" : isOffer ? "优惠检测中…" : "智能测试中…";
+  updateAccountActionAvailability();
+  try {
+    const endpoint = isPlan ? "/api/accounts/plan-check/one"
+      : isOffer ? "/api/accounts/trial-eligibility/one"
+      : "/api/accounts/combined-check/one";
+    const request = (signal) => api(endpoint, {method: "POST", body: {key}, signal});
+    const data = await (isPlan || isOffer ? request() : smartCheckProgress.withTimeout(request));
+    const jobId = String(data.job?.job_id || "");
+    if (!jobId) throw new Error(isPlan ? "套餐检测任务未创建" : isOffer ? "优惠检测任务未创建" : "智能测试任务未创建");
+    if (isPlan) {
+      accountPlanJobId = jobId;
+      renderAccountTaskProgress("plan", data.job, planJobText(data.job));
+      $("account-export-feedback").textContent = `${email}：已开始检测套餐。`;
+      pollAccountPlanJob();
+    } else if (isOffer) {
+      accountOfferProgress.track(data.job);
+      $("account-export-feedback").textContent = `${email}：已开始检测优惠。`;
+    } else {
+      accountCombinedProgress.track(data.job);
+      $("account-export-feedback").textContent = `${email}：已开始智能测试。`;
+    }
+  } catch (error) {
+    const timedOut = !isPlan && !isOffer && error.name === "AbortError";
+    $("account-export-feedback").textContent = timedOut
+      ? `${email}：操作响应超时，正在查询服务端任务状态。`
+      : `${email}：${isPlan ? "套餐检测" : isOffer ? "优惠检测" : "智能测试"}失败：${error.message}`;
+    if (isOffer) void accountOfferProgress.refresh();
+    else if (!isPlan) void accountCombinedProgress.refresh();
+  } finally {
+    if (isPlan) accountPlanActionBusy = false;
+    else if (isOffer) accountOfferActionBusy = false;
+    else accountCombinedActionBusy = false;
+    updateAccountActionAvailability();
+  }
+});
+
+// ---------- 邮箱池 ----------
+async function loadPool() {
+  if (poolRequestPromise) return poolRequestPromise;
+  poolRequestPromise = (async () => {
+  let data;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), POOL_QUERY_TIMEOUT_MS);
+  try {
+    data = await api("/api/pool?mail_type=icloud_api", {signal: controller.signal});
+  } catch (err) {
+    $("pool-error").textContent = err?.name === "AbortError"
+      ? "邮箱容量读取超过 8 秒，已停止本次请求；后台会继续刷新库存快照。"
+      : err.message;
+    $("pool-error").hidden = false;
+    return;
+  } finally {
+    clearTimeout(timer);
+  }
+  $("pool-error").hidden = true;
+  const capacityValue = (value) => data.capacity_loading ? "刷新中" : (value ?? 0);
+  $("pool-metrics").innerHTML = `
+    <div class="metric"><span>主邮箱可用</span><strong>${capacityValue(data.primary_available)}</strong></div>
+    <div class="metric"><span>别名可用</span><strong>${capacityValue(data.split_available)}</strong></div>
+    <div class="metric"><span>邮箱组</span><strong>${capacityValue(data.total)}</strong></div>`;
+  })();
+  try {
+    return await poolRequestPromise;
+  } finally {
+    poolRequestPromise = null;
+  }
+}
+
+$("btn-pool").addEventListener("click", () => { loadPool(); loadMailboxProviders(); });
+
+// ---------- 配置 ----------
+const ADAPTIVE_CONCURRENCY_RECOMMENDED = Object.freeze({
+  minimum_concurrency: 200,
+  maximum_concurrency: 4096,
+  smart_minimum_concurrency: 300,
+  smart_maximum_concurrency: 4096,
+  growth_step: 25,
+  resource_sample_interval_ms: 1000,
+  growth_interval_ms: 2000,
+  feedback_window: 16,
+  growth_cpu_limit_percent: 80,
+  growth_memory_limit_percent: 80,
+});
+
+const ADAPTIVE_CONCURRENCY_FIELDS = Object.freeze({
+  minimum_concurrency: "adaptive-min-concurrency",
+  maximum_concurrency: "adaptive-max-concurrency",
+  smart_minimum_concurrency: "adaptive-smart-min-concurrency",
+  smart_maximum_concurrency: "adaptive-smart-max-concurrency",
+  growth_step: "adaptive-growth-step",
+  resource_sample_interval_ms: "adaptive-sample-interval",
+  growth_interval_ms: "adaptive-growth-interval",
+  feedback_window: "adaptive-feedback-window",
+  growth_cpu_limit_percent: "adaptive-cpu-limit",
+  growth_memory_limit_percent: "adaptive-memory-limit",
+});
+
+function setAdaptiveConcurrencyFields(settings = ADAPTIVE_CONCURRENCY_RECOMMENDED) {
+  for (const [key, id] of Object.entries(ADAPTIVE_CONCURRENCY_FIELDS)) {
+    const input = $(id);
+    if (input) input.value = String(settings[key] ?? ADAPTIVE_CONCURRENCY_RECOMMENDED[key]);
+  }
+}
+
+function readAdaptiveConcurrencyFields() {
+  const settings = {};
+  for (const [key, id] of Object.entries(ADAPTIVE_CONCURRENCY_FIELDS)) {
+    const input = $(id);
+    const value = Number(input?.value);
+    if (!Number.isFinite(value)) throw new Error("自适应并发配置必须全部填写为数字。");
+    settings[key] = value;
+  }
+  const integerKeys = ["minimum_concurrency", "maximum_concurrency", "smart_minimum_concurrency", "smart_maximum_concurrency", "growth_step", "resource_sample_interval_ms", "growth_interval_ms", "feedback_window"];
+  for (const key of integerKeys) {
+    if (!Number.isSafeInteger(settings[key])) throw new Error("并发、间隔和反馈窗口必须填写整数。");
+  }
+  if (settings.minimum_concurrency > settings.maximum_concurrency) {
+    throw new Error("测优惠最低并发不能大于最高并发。");
+  }
+  if (settings.smart_minimum_concurrency > settings.smart_maximum_concurrency) {
+    throw new Error("智能测试最低并发不能大于最高并发。");
+  }
+  return settings;
+}
+
+async function loadAdaptiveConcurrencyConfig() {
+  try {
+    const data = await api("/api/config/adaptive-concurrency");
+    setAdaptiveConcurrencyFields(data.settings || ADAPTIVE_CONCURRENCY_RECOMMENDED);
+    $("adaptive-config-hint").textContent = data.exists ? "已载入当前生效配置。" : "当前未保存配置，正在使用推荐值。";
+  } catch (err) {
+    setAdaptiveConcurrencyFields(ADAPTIVE_CONCURRENCY_RECOMMENDED);
+    $("adaptive-config-hint").textContent = `自适应并发配置读取失败：${err.message}`;
+  }
+}
+
+$("btn-save-adaptive-config").addEventListener("click", async () => {
+  const hint = $("adaptive-config-hint");
+  hint.textContent = "";
+  try {
+    const settings = readAdaptiveConcurrencyFields();
+    await api("/api/config/adaptive-concurrency", {method: "PUT", body: settings});
+    hint.textContent = "已保存；下一次测优惠或智能测试任务生效。";
+  } catch (err) {
+    hint.textContent = `保存自适应并发失败：${err.message}`;
+  }
+});
+
+$("btn-reset-adaptive-config").addEventListener("click", () => {
+  setAdaptiveConcurrencyFields(ADAPTIVE_CONCURRENCY_RECOMMENDED);
+  $("adaptive-config-hint").textContent = "已恢复推荐值；点击“保存自适应并发”后生效。";
+});
+
+async function loadConfig() {
+  $("config-hint").textContent = "";
+  const configPromise = api("/api/config");
+  const adaptivePromise = loadAdaptiveConcurrencyConfig();
+  try {
+    const data = await configPromise;
+    $("config-text").value = data.text || "";
+    if (!data.exists) $("config-hint").textContent = "配置文件尚不存在，保存后生成。";
+  } catch (err) {
+    $("config-hint").textContent = err.message;
+  }
+  await adaptivePromise;
+  loadPreflight();
+}
+
+async function loadPreflight() {
+  try {
+    const data = await api("/api/preflight");
+    $("preflight").innerHTML = (data.checks || []).map((c) => `
+      <div class="check">
+        <span class="mark ${c.ok ? "ok" : "bad"}">${c.ok ? "✓" : "✗"}</span>
+        <span>${esc(c.name)}</span>
+        <span class="hint">${esc(c.detail)}</span>
+      </div>`).join("");
+  } catch (err) {
+    $("preflight").innerHTML = `<p class="empty">${esc(err.message)}</p>`;
+  }
+}
+
+$("btn-save-config").addEventListener("click", async () => {
+  $("config-hint").textContent = "";
+  try {
+    const data = await api("/api/config", { method: "PUT", body: { text: $("config-text").value } });
+    $("config-hint").textContent = `已保存（${data.bytes} 字节）`;
+    await refreshStatus();
+  } catch (err) {
+    $("config-hint").textContent = err.message;
+  }
+});
+
+$("btn-reload-config").addEventListener("click", loadConfig);
+$("btn-preflight").addEventListener("click", loadPreflight);
+
+// ---------- 邮箱导入 ----------
+const mbDialog = $("mailbox-import-dialog");
+const pxDialog = $("proxy-import-dialog");
+
+document.querySelectorAll("[data-close-dialog]").forEach((btn) =>
+  btn.addEventListener("click", () => btn.closest("dialog").close()));
+
+async function loadMailboxProviders() {
+  if (window.mailboxUI) await window.mailboxUI.load();
+}
+
+$("btn-import-mailboxes").addEventListener("click", () => {
+  $("mb-error").hidden = true;
+  $("mb-result").textContent = "";
+  $("mb-text").value = "";
+  const select = $("mb-provider");
+  select.value = "icloud_api";
+  mbDialog.showModal();
+});
+
+$("mb-provider").addEventListener("change", () => {
+  const hints = {
+    icloud_api: "格式：email----取件URL。会自动跳过重复邮箱和格式错误的行。",
+    outlook_token: "格式：email----password----client_id----refresh_token。",
+  };
+  $("mb-hint").textContent = hints[$("mb-provider").value] || "";
+});
+
+$("mb-submit").addEventListener("click", async () => {
+  $("mb-error").hidden = true;
+  $("mb-result").textContent = "";
+  try {
+    const data = await api("/api/mailboxes/import", {
+      method: "POST",
+      body: { provider_type: $("mb-provider").value, text: $("mb-text").value },
+    });
+    $("mb-result").innerHTML =
+      `<span class="ok-text">新增 ${data.added} 条</span>` +
+      `，重复 ${data.duplicate} 条，格式错误 ${data.invalid} 条`;
+    $("mb-text").value = "";
+    loadMailboxProviders();
+    loadPool();
+    refreshStatus();
+  } catch (err) {
+    $("mb-error").textContent = err.message;
+    $("mb-error").hidden = false;
+  }
+});
+
+// ---------- 代理导入 ----------
+async function loadProxies() {
+  let data;
+  try {
+    data = await api("/api/proxies");
+  } catch (err) {
+    $("proxy-list").innerHTML = `<p class="empty">${esc(err.message)}</p>`;
+    return;
+  }
+  $("proxy-enabled").value = data.enabled ? "1" : "0";
+  const countries = data.countries || {};
+  const providers = data.providers || {};
+  const countryNames = {PH: "菲律宾", IN: "印度", JP: "日本", VN: "越南", ID: "印度尼西亚"};
+  const groupCodes = [...new Set([...Object.keys(countryNames), ...Object.keys(countries)])]
+    .filter((code) => /^[A-Z]{2}$/.test(code));
+  $("proxy-country").innerHTML = '<option value="">请选择代理分组</option>' +
+    groupCodes.map((code) => `<option value="${esc(code)}" ${Number(countries[code] || 0) ? "" : "disabled"}>${esc(countryNames[code] || code)}（${Number(countries[code] || 0).toLocaleString("zh-CN")} 条）</option>`).join("");
+  $("proxy-country").value = Number(countries[data.country] || 0) ? data.country : "";
+
+  $("proxy-metrics").innerHTML = `
+    <div class="metric"><span>代理数</span><strong>${Number(data.count || 0).toLocaleString("zh-CN")}</strong></div>
+    <div class="metric"><span>B2Proxy</span><strong>${Number(providers.b2proxy || 0).toLocaleString("zh-CN")}</strong></div>
+    <div class="metric"><span>状态</span><strong>${data.enabled ? "启用" : "关闭"}</strong></div>
+    <div class="metric"><span>当前使用</span><strong>B2Proxy · ${esc(countryNames[data.country] || data.country || "未选择")}</strong></div>`;
+
+  const groupRows = Object.entries(countries).sort(([a], [b]) =>
+    (groupCodes.indexOf(a) < 0 ? 999 : groupCodes.indexOf(a)) -
+    (groupCodes.indexOf(b) < 0 ? 999 : groupCodes.indexOf(b)));
+  $("proxy-list").innerHTML = groupRows.length
+    ? `<table><thead><tr><th>代理分组</th><th>数量</th><th>状态</th></tr></thead><tbody>${
+        groupRows.map(([code, count]) => `<tr><td>${esc(countryNames[code] || code)}（${esc(code)}）</td><td>${Number(count).toLocaleString("zh-CN")}</td><td>${data.enabled && data.mode === "country_pool" && data.country === code ? "使用中" : "—"}</td></tr>`).join("")
+      }</tbody></table>`
+    : '<p class="empty">尚未配置 B2Proxy 国家代理池。</p>';
+}
+
+$("btn-proxy-refresh").addEventListener("click", loadProxies);
+
+$("btn-import-proxies").addEventListener("click", () => {
+  $("px-error").hidden = true;
+  $("px-result").textContent = "";
+  $("px-text").value = "";
+  $("px-protocol").value = "http";
+  $("px-country").value = $("proxy-country").value || "";
+  $("px-session-type").value = "sticky";
+  pxDialog.showModal();
+});
+
+$("px-submit").addEventListener("click", async () => {
+  $("px-error").hidden = true;
+  $("px-result").textContent = "";
+  try {
+    const data = await api("/api/proxies/import", {
+      method: "POST",
+      body: {
+        text: $("px-text").value,
+        protocol: $("px-protocol").value,
+        country: $("px-country").value.trim().toUpperCase(),
+        session_type: $("px-session-type").value,
+      },
+    });
+    const detected = Object.entries(data.countries || {})
+      .map(([k, v]) => `${k}×${v}`).join(" ");
+    $("px-result").innerHTML =
+      `<span class="ok-text">新增 ${data.added} 条</span>` +
+      `，重复 ${data.duplicate} 条，无效 ${data.invalid} 条` +
+      (detected ? `，识别国家：${esc(detected)}` : "") +
+      (data.warning ? `；${esc(data.warning)}` : "");
+    $("px-text").value = "";
+    loadProxies();
+  } catch (err) {
+    $("px-error").textContent = err.message;
+    $("px-error").hidden = false;
+  }
+});
+
+$("btn-proxy-b2-replace").addEventListener("click", async () => {
+  const button = $("btn-proxy-b2-replace");
+  const result = $("proxy-b2-result");
+  const subaccount = $("proxy-b2-subaccount").value.trim();
+  const password = $("proxy-b2-password").value;
+  const hostname = $("proxy-b2-hostname").value.trim();
+  const port = Number.parseInt($("proxy-b2-port").value, 10);
+  const sessionMinutes = Number.parseInt($("proxy-b2-session-minutes").value, 10);
+  result.textContent = "";
+  if (!subaccount || !password) {
+    result.textContent = "请填写 B2Proxy 子账号和子账号密码";
+    return;
+  }
+  if (!confirm("将先验证 5 个国家出口；全部通过后备份并替换现有全部代理，生成 B2Proxy 5 国 × 10,000 条。确定继续？")) return;
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = "正在并行验证 5 个国家…";
+  try {
+    const data = await api("/api/proxies/b2-replace", {
+      method: "POST",
+      body: {
+        subaccount,
+        password,
+        hostname,
+        port,
+        session_minutes: sessionMinutes,
+      },
+    });
+    const groups = Object.entries(data.countries || {})
+      .map(([country, count]) => `${country}×${Number(count).toLocaleString("zh-CN")}`)
+      .join("、");
+    result.innerHTML = `<span class="ok-text">B2Proxy 已启用：${esc(groups)}</span>` +
+      `；已替换 ${Number(data.removed || 0).toLocaleString("zh-CN")} 条旧代理` +
+      (data.backup ? `；备份 ${esc(data.backup)}` : "");
+    $("proxy-b2-password").value = "";
+    await loadProxies();
+  } catch (err) {
+    result.textContent = err.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+});
+
+$("btn-proxy-save").addEventListener("click", async () => {
+  $("proxy-hint").textContent = "";
+  try {
+    await api("/api/proxies/settings", {
+      method: "PUT",
+      body: {
+        enabled: $("proxy-enabled").value === "1",
+        mode: "country_pool",
+        country: $("proxy-country").value.trim().toUpperCase(),
+      },
+    });
+    $("proxy-hint").textContent = "代理设置已保存";
+    loadProxies();
+  } catch (err) {
+    $("proxy-hint").textContent = err.message;
+  }
+});
+
+$("btn-proxy-clear").addEventListener("click", async () => {
+  if (!confirm("确定清空所有已导入的代理？")) return;
+  try {
+    const data = await api("/api/proxies/clear", { method: "POST" });
+    $("proxy-hint").textContent = `已清除 ${data.removed} 条`;
+    loadProxies();
+  } catch (err) {
+    $("proxy-hint").textContent = err.message;
+  }
+});
+
+// ---------- 凭据 ----------
+const credDialog = $("cred-dialog");
+
+async function copyAccountValue(value) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(value);
+    return;
+  }
+  const input = document.createElement("textarea");
+  input.value = value;
+  input.setAttribute("readonly", "");
+  input.style.position = "fixed";
+  input.style.left = "-9999px";
+  document.body.appendChild(input);
+  input.select();
+  const copied = document.execCommand("copy");
+  input.remove();
+  if (!copied) throw new Error("clipboard unavailable");
+}
+
+function resetTotpButton(btn, expectedCode = "") {
+  if (expectedCode && btn.dataset.totpCode !== expectedCode) return;
+  delete btn.dataset.totpCode;
+  delete btn.dataset.totpExpiresAt;
+  btn.textContent = "获取";
+  btn.title = "点击获取当前 2FA 验证码；显示后再点一次复制";
+  btn.disabled = false;
+}
+
+document.addEventListener("click", async (event) => {
+  const btn = event.target.closest(".account-credential-btn");
+  if (!btn || btn.disabled) return;
+  const field = btn.dataset.credentialField;
+  const key = btn.dataset.accountKey;
+  const labels = {security_line: "账+密+2FA", password: "密码", totp_secret: "2FA 密钥", totp_code: "2FA", access_token: "AT"};
+  const label = labels[field] || "凭据";
+
+  if (field === "totp_code" && btn.dataset.totpCode) {
+    const code = btn.dataset.totpCode;
+    const expiresAt = Number(btn.dataset.totpExpiresAt || 0);
+    if (!Number.isFinite(expiresAt) || Date.now() >= expiresAt * 1000) {
+      resetTotpButton(btn, code);
+      return;
+    }
+    try {
+      await copyAccountValue(code);
+      btn.textContent = "已复制";
+      setTimeout(() => {
+        if (btn.dataset.totpCode !== code) return;
+        if (Date.now() >= expiresAt * 1000) resetTotpButton(btn, code);
+        else btn.textContent = code;
+      }, 1200);
+    } catch (_) {
+      $("cred-title").textContent = "2FA · 点击下方按钮复制";
+      $("cred-body").textContent = code;
+      if (!credDialog.open) credDialog.showModal();
+    }
+    return;
+  }
+
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "读取中";
+  try {
+    const data = await api("/api/accounts/credential-field", {
+      method: "POST", body: {key, field},
+    });
+    const value = String(data.value || "");
+    if (!value) throw new Error(`该账号没有已保存的${label}`);
+    if (field === "totp_code") {
+      const expiresAt = Number(data.expires_at || 0);
+      btn.dataset.totpCode = value;
+      btn.dataset.totpExpiresAt = String(expiresAt);
+      btn.textContent = value;
+      btn.title = "当前 2FA 验证码；再点一次复制";
+      btn.disabled = false;
+      const delay = Math.max(250, expiresAt * 1000 - Date.now());
+      setTimeout(() => resetTotpButton(btn, value), delay);
+      return;
+    }
+    try {
+      await copyAccountValue(value);
+      btn.textContent = "已复制";
+      setTimeout(() => { btn.textContent = originalText; btn.disabled = false; }, 1500);
+      return;
+    } catch (_) {
+      $("cred-title").textContent = `${label} · 点击下方按钮复制`;
+      $("cred-body").textContent = value;
+      if (!credDialog.open) credDialog.showModal();
+    }
+  } catch (err) {
+    window.alert(`${label}读取失败：${err.message}`);
+  }
+  btn.textContent = originalText;
+  btn.disabled = false;
+});
+
+$("cred-close").addEventListener("click", () => credDialog.close());
+$("cred-copy").addEventListener("click", async () => {
+  try {
+    await copyAccountValue($("cred-body").textContent);
+    $("cred-copy").textContent = "已复制";
+    setTimeout(() => { $("cred-copy").textContent = "复制全部"; }, 1500);
+  } catch (err) {
+    $("cred-copy").textContent = "复制失败，请手动选择";
+  }
+});
+
+$("reset-traffic-breaker").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const data = await api("/api/traffic-breaker/reset", { method: "POST" });
+    $("start-hint").textContent = data.message || "流量熔断已解除";
+    await refreshStatus();
+  } catch (error) {
+    window.alert(`解除流量熔断失败：${error.message}`);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("pill-background-thread").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const enabled = button.dataset.enabled !== "false";
+  const nextEnabled = !enabled;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  try {
+    await api("/api/accounts/auto-recovery", { method: "PUT", body: { enabled: nextEnabled } });
+    $("start-hint").textContent = nextEnabled
+      ? "副线程补全已开启"
+      : "副线程已停止派发新补全任务，正在处理的任务会安全收尾";
+    await refreshStatus();
+  } catch (error) {
+    window.alert(`${nextEnabled ? "开启" : "停止"}补全失败：${error.message}`);
+  } finally {
+    button.removeAttribute("aria-busy");
+    button.disabled = false;
+  }
+});
+
+// ---------- 轮询 ----------
+let ticking = false;
+async function tick() {
+  if (ticking) return;
+  ticking = true;
+  try {
+    await refreshStatus();
+    if (currentTab === "register") {
+      if (registrationLogViewActive) await Promise.all([refreshLogs(), refreshTaskEvents()]);
+      else await refreshTasks();
+    }
+  } catch (err) {
+    /* 轮询失败静默，下一次再试 */
+  } finally {
+    ticking = false;
+  }
+}
+
+refreshStatus().then(loadConfig);
+setInterval(() => {
+  tick();
+}, 1500);
+</script>
+<script src="/assets/pipeline.js?v=20261130-account-plus-one-v2"></script>
+<script src="/assets/mailboxes.js?v=20261130-mailbox-replacement-v1"></script>
+<script src="/assets/account-recovery.js?v=20261122-manual-query-v2"></script>
+<script src="/assets/plus-library.js?v=20261125-quota-stale-v1"></script>
+<script src="/assets/sold-library.js?v=20261125-quota-stale-v1"></script>
+<script src="/assets/traffic-audit.js?v=20261128-provider-traffic"></script>
+<script src="/assets/platform-checkout.js?v=20261202-gopay-manifest-v4"></script>
+</body>
+</html>
