@@ -191,6 +191,11 @@ class _PersistentSentinelWorker:
             ) from error
 
         fd = proc.stdout.fileno()
+        # select.select() cannot watch file descriptors >= FD_SETSIZE (1024)
+        # on Linux. A busy multi-account process can easily reach that value.
+        poller = select.poll() if hasattr(select, "poll") else None
+        if poller is not None:
+            poller.register(fd, select.POLLIN | select.POLLHUP | select.POLLERR)
         deadline = time.monotonic() + max(0.1, float(timeout))
         while True:
             remaining = deadline - time.monotonic()
@@ -209,7 +214,10 @@ class _PersistentSentinelWorker:
                 raise _SentinelPersistentTransportError(
                     f"sentinel_persistent_worker_exited: code={proc.returncode} stderr={stderr[:800]}"
                 )
-            ready, _w, _x = select.select([fd], [], [], min(remaining, 0.5))
+            if poller is not None:
+                ready = poller.poll(max(1, int(min(remaining, 0.5) * 1000)))
+            else:
+                ready, _w, _x = select.select([fd], [], [], min(remaining, 0.5))
             if not ready:
                 continue
             line = proc.stdout.readline()

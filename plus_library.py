@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 import os
+import re
 from pathlib import Path
 import sqlite3
 import threading
@@ -216,13 +217,30 @@ class PlusLibraryManager:
         self._schedule_confirmed_plus_sync()
         selected_page = max(1, int(page or 1))
         size = max(1, min(100, int(page_size or 50)))
-        keyword = str(q or "").strip().lower()
+        lines = [line.strip() for line in str(q or "").splitlines() if line.strip()]
+        emails: list[str] = []
+        seen: set[str] = set()
+        if len(lines) > 1 or (lines and ("----" in lines[0] or re.fullmatch(r"[^@\s]+@[^@\s]+", lines[0]))):
+            for line in lines:
+                email = line.split("----", 1)[0].strip().lower()
+                if not re.fullmatch(r"[^@\s]+@[^@\s]+", email):
+                    raise ValueError("批量搜索每行必须以完整邮箱开头")
+                if email not in seen:
+                    seen.add(email)
+                    emails.append(email)
+                if len(emails) > 500:
+                    raise ValueError("批量搜索一次最多 500 个邮箱")
+        keyword = lines[0].lower() if len(lines) == 1 and not emails else ""
         sold_value = 1 if sold else 0
         where = "WHERE hidden=0 AND sold=?"
         args: tuple[Any, ...] = (sold_value,)
-        if keyword:
-            where += " AND lower(email) LIKE ?"
-            args += (f"%{keyword}%",)
+        if emails:
+            where += f" AND lower(email) IN ({','.join('?' for _ in emails)})"
+            args += tuple(emails)
+        elif keyword:
+            escaped = keyword.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            where += " AND lower(email) LIKE ? ESCAPE '\\'"
+            args += (f"%{escaped}%",)
         with self._connect() as connection:
             total = int(
                 connection.execute(

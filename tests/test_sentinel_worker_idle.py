@@ -4,6 +4,10 @@ from __future__ import annotations
 import sys
 import threading
 import unittest
+import io
+import json
+import os
+import select
 from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -15,6 +19,36 @@ from register import protocol_sentinel as sentinel
 
 
 class SentinelWorkerIdleTests(unittest.TestCase):
+    @unittest.skipUnless(hasattr(select, "poll"), "requires poll-capable pipes")
+    def test_persistent_worker_accepts_fd_above_select_limit(self):
+        import resource
+
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+        if hard <= 1050:
+            self.skipTest("file descriptor limit is too low")
+        resource.setrlimit(resource.RLIMIT_NOFILE, (max(soft, 1051), hard))
+        read_fd, write_fd = os.pipe()
+        high_fd = 1050
+        try:
+            os.dup2(read_fd, high_fd)
+            os.close(read_fd)
+            read_fd = -1
+            os.write(write_fd, (json.dumps({
+                "id": 1, "ok": True, "result": {"verified": True},
+            }) + "\n").encode())
+            with os.fdopen(high_fd, "r") as reader:
+                process = SimpleNamespace(
+                    stdin=io.StringIO(), stdout=reader, poll=lambda: None,
+                )
+                worker = sentinel._PersistentSentinelWorker()
+                with patch.object(worker, "_start_locked", return_value=process):
+                    self.assertEqual(worker._run_locked({"flow": "test"}, 2), {"verified": True})
+        finally:
+            if read_fd >= 0:
+                os.close(read_fd)
+            os.close(write_fd)
+            resource.setrlimit(resource.RLIMIT_NOFILE, (soft, hard))
+
     @staticmethod
     def worker_with_process(last_used=100.0):
         worker = sentinel._PersistentSentinelWorker()

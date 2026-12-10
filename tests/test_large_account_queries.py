@@ -704,6 +704,12 @@ class LargeAccountQueryTests(unittest.TestCase):
         )
 
     def test_multiline_email_search_rejects_invalid_or_oversized_batches(self):
+        credential_sql, credential_params = account_store._sqlite_keyword_predicate(
+            "FIRST@icloud.com----private-password----private-totp\nsecond@icloud.com"
+        )
+        self.assertIn("email IN", credential_sql)
+        self.assertEqual(credential_params, ["first@icloud.com", "second@icloud.com"])
+        self.assertNotIn("private-password", str(credential_params))
         with self.assertRaisesRegex(ValueError, "每行填写一个完整邮箱"):
             account_store._sqlite_keyword_predicate(
                 "valid@icloud.com\nnot-an-email",

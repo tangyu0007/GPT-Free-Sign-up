@@ -82,8 +82,8 @@
     },
     {
       "path": "engine/common/account_store.py",
-      "bytes": 151803,
-      "sha256": "d9015c31f1b133fff8c0a4dba0d4915ae773146a2566fad01fd10a40c794accc"
+      "bytes": 152044,
+      "sha256": "536b5cc72d8fdc7df0ad20b62eed0d5c14d3f5073bcafcd64937a7b205365395"
     },
     {
       "path": "engine/common/account_token_jobs.py",
@@ -276,6 +276,11 @@
       "sha256": "39bb88403c0a8d1ac34224aa9067cca07cc3b684fe6159446553628ab67c64d8"
     },
     {
+      "path": "engine/rebind_browser_login.py",
+      "bytes": 9261,
+      "sha256": "bbd8668ac2be0ec1ef5b804792d7176d41350dd6e332fa0bf90628d319f41dc4"
+    },
+    {
       "path": "engine/register/__init__.py",
       "bytes": 338,
       "sha256": "aa3cbbec4960f59e55e1294686c54b50054838c77169c9cc0e1ceab006c17936"
@@ -327,8 +332,8 @@
     },
     {
       "path": "engine/register/protocol_sentinel.py",
-      "bytes": 50390,
-      "sha256": "ff7f9d8150854829d43f31efd6144c4e25a7bc77c57675e8c11bf9a54c5e1ec7"
+      "bytes": 50859,
+      "sha256": "acad5da3b720b4186dbd76f3cb7cddd967963a0364b8a346aa3573bfffbcad2a"
     },
     {
       "path": "engine/register/protocol_turnstile.py",
@@ -412,18 +417,18 @@
     },
     {
       "path": "platform_adapter/server.py",
-      "bytes": 16143,
-      "sha256": "d37bd445407e1dc394ad525df02fc111078d0bce52d1706c73a46fd23dbf93bd"
+      "bytes": 24480,
+      "sha256": "c8d14e4ebfeb476c2a71e51385073116a67402bbe80017772871d9a5f44580fc"
     },
     {
       "path": "platform_adapter/test_server.py",
-      "bytes": 4758,
-      "sha256": "58bc58127530fe44362b6bcafc72061ed88a66ade42ab1d71eba8b42b610695d"
+      "bytes": 11404,
+      "sha256": "167b07be3f99cd7294496c67c39cdbc42b17175a675ee03746638a0e0fd6419a"
     },
     {
       "path": "plus_library.py",
-      "bytes": 19949,
-      "sha256": "01cc6004029edf5a2f2cef47b2d411fcf2862d0b9bfacb0e2a141761e5b582a6"
+      "bytes": 20961,
+      "sha256": "e2b7af2782942c7f22f677e673f08898e5a0fc103a511a36adcd082e3c6c2743"
     },
     {
       "path": "README.md",
@@ -447,8 +452,8 @@
     },
     {
       "path": "rust-panel/target/release/registration-rust-panel.exe",
-      "bytes": 34385920,
-      "sha256": "fb024a32cc58842b28705f0fed3a3be60036ede9feb383bc50db581155d02338"
+      "bytes": 35466752,
+      "sha256": "6bc3ec4312da3de8b90be29ef8a8376900380553d4c4578b4298f422bdb41698"
     },
     {
       "path": "tests/test_account_check_progress_frontend.cjs",
@@ -477,8 +482,8 @@
     },
     {
       "path": "tests/test_account_panel_controls.py",
-      "bytes": 35456,
-      "sha256": "e828e539abf4962cc2cc8162d6769dcce85677c1e3991ebd30059dd8f1367646"
+      "bytes": 35774,
+      "sha256": "c884d6079dfd35d12ab38a49576466f451b5cf1c5e16a3ac7adf793c1ff70e57"
     },
     {
       "path": "tests/test_account_plan_jobs.py",
@@ -526,6 +531,11 @@
       "sha256": "2b7a37f2eb176399bb62c9fa70a61303c698f91d993b61f198293f0e14dcbe6d"
     },
     {
+      "path": "tests/test_email_rebind_frontend.cjs",
+      "bytes": 2440,
+      "sha256": "2fee8b355623e32ef22d48f5e64d246a185f873939ed6896511f7cecfcd52cb6"
+    },
+    {
       "path": "tests/test_fingerprint_identity.py",
       "bytes": 12988,
       "sha256": "03bce0254ee90998b26e196cd7a34c7eda5c937aba7aac1105e93964e2d051b8"
@@ -547,8 +557,13 @@
     },
     {
       "path": "tests/test_large_account_queries.py",
-      "bytes": 41148,
-      "sha256": "6cc6b1af95f7135df3e72548b54631c55a184434044ae6df8b5a8a0e89923f06"
+      "bytes": 41535,
+      "sha256": "39f8e27102963c0e968f259a1fa355b36756f61868b4d15090a2eb780521ddf5"
+    },
+    {
+      "path": "tests/test_library_batch_search.cjs",
+      "bytes": 1490,
+      "sha256": "41c1536cb4499d83caeafa0613ab083a4546e9212488152e20bf8d1b2b289484"
     },
     {
       "path": "tests/test_log_levels.py",
@@ -617,13 +632,13 @@
     },
     {
       "path": "tests/test_platform_checkout_frontend.cjs",
-      "bytes": 3968,
-      "sha256": "7002fa9311e64996141fd2a3b8b15f12d9b1f3027e3e222cfe5191a79a01acdf"
+      "bytes": 10603,
+      "sha256": "2f34bdaab9a82df40dfceb191ad0fc9d813ed8b02def93d390c777eebba72231"
     },
     {
       "path": "tests/test_plus_library.py",
-      "bytes": 5890,
-      "sha256": "7434a15b10f8c2159c0b8becb2c2204c071fcc0d939c0bb4fb1ebe31dee2c3a9"
+      "bytes": 6908,
+      "sha256": "10ce299b969d06a48a9bbabe5dcc6ee5d0a934370b9537510ae7582739f31386"
     },
     {
       "path": "tests/test_postgres_account_routing.py",
@@ -644,6 +659,11 @@
       "path": "tests/test_rate_limit_respect.py",
       "bytes": 7253,
       "sha256": "0c886ff0a9a70d1219e7cf60e7f2a48c476ca7374541bf3c44efbe3c05d151a2"
+    },
+    {
+      "path": "tests/test_rebind_browser_login.py",
+      "bytes": 5527,
+      "sha256": "e469c9823c78ac0a7faf2a9deeb17a51ffe5ac3013242bbf56bf09d81ddfb805"
     },
     {
       "path": "tests/test_recovery_block_status.py",
@@ -669,6 +689,11 @@
       "path": "tests/test_registration_outcomes.py",
       "bytes": 35825,
       "sha256": "734f410340d9c7cbe1170c37418eab7e8c6c1251ea765d2334bdb27ecabbdb73"
+    },
+    {
+      "path": "tests/test_registration_progress_frontend.cjs",
+      "bytes": 2811,
+      "sha256": "0b55bf438df252386f2b7ef58ff1863ff695ef722d61808bb4288ece8c4b9447"
     },
     {
       "path": "tests/test_registration_steps.py",
@@ -697,8 +722,8 @@
     },
     {
       "path": "tests/test_sentinel_worker_idle.py",
-      "bytes": 5053,
-      "sha256": "65bc38907be2d1f8cff5cc9bcb7c31b05e5d4ad4373b490bd5f71b830824289b"
+      "bytes": 6423,
+      "sha256": "0d4561bb7377d41083679cd85dd6fb707c0b1d0385c73ec5538c9da5d5c538ff"
     },
     {
       "path": "tests/test_shutdown_lifecycle.py",
@@ -761,14 +786,19 @@
       "sha256": "46c083284d13e994040b5333813d0d476a002abbae9cf22cb1b1710be7643b5c"
     },
     {
+      "path": "web/email-rebind.js",
+      "bytes": 5568,
+      "sha256": "be3bb09198370bcffe131e92b10dd02c9f52e3228b84c84a3bd804d0b41fdbc9"
+    },
+    {
       "path": "web/favicon.svg",
       "bytes": 363,
       "sha256": "be7a26973b703934b1985f0902ec41edd4432f9992b76f2e31324ed5f85aeb03"
     },
     {
       "path": "web/index.html",
-      "bytes": 182103,
-      "sha256": "0bea926fb81a6f512903e51ef1e5387f2e99eb6d65b24d31e208a4727821a408"
+      "bytes": 195668,
+      "sha256": "665b0f61a4a9a53ea3cfa799f50eb275b4b8fee985273a19b7feeaea13e2e15e"
     },
     {
       "path": "web/mailboxes.js",
@@ -782,13 +812,13 @@
     },
     {
       "path": "web/platform-checkout.js",
-      "bytes": 10741,
-      "sha256": "6126d0abc57492c769bb0a860f62628bb427390ca6ceb84e14d125d8b28f5d2b"
+      "bytes": 24626,
+      "sha256": "35399528612499153861b997ad2f96bd4e666a24998a24f5c682d223bcd4906a"
     },
     {
       "path": "web/plus-library.js",
-      "bytes": 22569,
-      "sha256": "53a7f1bf921d07866edda4f17c8f2e912315d46bbda4c61e1366345db9dc3ca7"
+      "bytes": 23031,
+      "sha256": "5edd6abbe4e016e128801b6a3bb5896544fa612033788f3c5b2750e06848474d"
     },
     {
       "path": "web/sold-library.js",
@@ -797,8 +827,8 @@
     },
     {
       "path": "web/theme.css",
-      "bytes": 66243,
-      "sha256": "18f9674133b8e3695d4cd68b26a95461e2b56cd3c36f5cadbc29f468ffb978ce"
+      "bytes": 75005,
+      "sha256": "8a39f7e0222cd311dc09a2bfa5b4ff6da78361e8e45ff9c0281332904e808322"
     },
     {
       "path": "web/traffic-audit.js",

@@ -11,6 +11,10 @@ import json
 import os
 import ssl
 import socket
+import re
+import threading
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
@@ -23,6 +27,9 @@ MAX_SSE_BYTES = 1024 * 1024
 USER_AGENT = "RegistrationStudio-platform-adapter/1.0"
 LIVE_TIMEOUT_SECONDS = 2
 CONTRACT_VERSION = 1
+_TASK_CACHE_LOCK = threading.Lock()
+_TASK_CACHE: dict[str, list[str]] = {}
+_TASK_CACHE_LIMIT = 1000
 
 
 class AdapterError(RuntimeError):
@@ -114,6 +121,21 @@ def _normalize_result(value: object) -> object:
     return normalized
 
 
+def _workflow_error_code(value: object) -> str:
+    if not isinstance(value, dict):
+        return ""
+    direct = _machine_code(value)
+    if direct:
+        return direct
+    stages = value.get("protocol_stages")
+    if isinstance(stages, list):
+        for stage in reversed(stages):
+            code = _machine_code(stage)
+            if code:
+                return code
+    return ""
+
+
 def _normalize_config(value: object) -> object:
     if not isinstance(value, dict):
         return value
@@ -159,8 +181,12 @@ def _normalize_config(value: object) -> object:
             }
         },
         "direct_submission": {
+            "min_concurrency": _first(direct, "min_concurrency") or 1,
             "max_concurrency": _first(direct, "max_concurrency") or _first(limits, "max_concurrency") or 100,
-            "payment_auto_retry": bool(_first(direct, "payment_auto_retry")),
+            "payment_auto_retry": bool(
+                _first(direct, "automatic_payment_retry_supported", "payment_auto_retry")
+                or _first(value, "automatic_payment_retry_supported", "payment_auto_retry")
+            ),
         },
         "checkout_payment_policies": {
             "gopay": {"automatic": gopay_policy.get("automatic") is not False}
@@ -181,7 +207,12 @@ def _normalize_response(path: str, value: object) -> object:
             "reservedUses": _first(charges, "reservedUses", "reserved_uses", "reserved"),
         }
     elif "/tasks" in path and "/extraction-operations/" in path:
-        rows = _first(value, "tasks", "items") or []
+        page = value.get("page") or {}
+        if not isinstance(page, dict):
+            page = {}
+        rows = _first(page, "rows", "tasks", "items")
+        if not isinstance(rows, list):
+            rows = _first(value, "tasks", "items", "rows") or []
         normalized["tasks"] = [
             {
                 "task_id": _first(row, "task_id", "id"),
@@ -192,6 +223,14 @@ def _normalize_response(path: str, value: object) -> object:
             for row in rows
             if isinstance(row, dict)
         ]
+        has_more = _first(value, "has_more")
+        if not isinstance(has_more, bool):
+            has_more = _first(page, "has_more")
+        normalized["has_more"] = has_more is True
+        next_after = _first(value, "next_after", "next_cursor")
+        if not isinstance(next_after, int):
+            next_after = _first(page, "next_after", "next_cursor")
+        normalized["next_after"] = next_after
     elif path.startswith("/api/platform/workflows/history"):
         report = value.get("report") or {}
         records = report.get("success_records") or [] if isinstance(report, dict) else []
@@ -218,6 +257,115 @@ def _normalize_response(path: str, value: object) -> object:
     return normalized
 
 
+def _machine_code(value: object) -> str:
+    if not isinstance(value, dict):
+        return ""
+    nested = value.get("error")
+    candidates = (value.get("code"), value.get("error_code"), nested.get("code") if isinstance(nested, dict) else nested)
+    for candidate in candidates:
+        if isinstance(candidate, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", candidate):
+            return candidate
+    return ""
+
+
+def _retry_after_seconds(headers: object) -> int | None:
+    raw = headers.get("Retry-After") if headers is not None else None
+    if not isinstance(raw, str) or len(raw) > 80:
+        return None
+    if raw.isdecimal():
+        seconds = int(raw)
+    else:
+        try:
+            target = parsedate_to_datetime(raw)
+            if target.tzinfo is None:
+                target = target.replace(tzinfo=timezone.utc)
+            seconds = max(0, int((target - datetime.now(timezone.utc)).total_seconds()))
+        except (TypeError, ValueError, OverflowError):
+            return None
+    return seconds if 0 <= seconds <= 7 * 24 * 60 * 60 else None
+
+
+def _remember_task_ids(credential: str, value: object) -> None:
+    if not isinstance(value, dict):
+        return
+    tasks = value.get("tasks")
+    if not isinstance(tasks, list):
+        return
+    discovered = [
+        str(task.get("task_id") or "").strip()
+        for task in tasks
+        if isinstance(task, dict) and task.get("task_id")
+    ]
+    if not discovered:
+        return
+    with _TASK_CACHE_LOCK:
+        existing = _TASK_CACHE.setdefault(credential, [])
+        known = set(existing)
+        existing.extend(task_id for task_id in discovered if task_id not in known)
+        if len(existing) > _TASK_CACHE_LIMIT:
+            del existing[:-_TASK_CACHE_LIMIT]
+
+
+def _targeted_bootstrap(base_url: str, credential: str, headers: dict[str, str]) -> object | None:
+    with _TASK_CACHE_LOCK:
+        task_ids = list(_TASK_CACHE.get(credential, ()))
+    if not task_ids:
+        return None
+    workflows: list[dict[str, object]] = []
+    for offset in range(0, len(task_ids), 100):
+        data = json.dumps({"task_ids": task_ids[offset : offset + 100]}, separators=(",", ":")).encode()
+        request = Request(
+            urljoin(base_url, "api/platform/frontend/tasks"),
+            data=data,
+            method="POST",
+            headers={**headers, "Content-Type": "application/json"},
+        )
+        try:
+            response = _opener().open(request, timeout=45)
+            status = int(response.status)
+            raw = _read_limited(response, MAX_JSON_BYTES)
+        except HTTPError as error:
+            status = int(error.code)
+            raw = _read_limited(error, MAX_JSON_BYTES)
+        except (TimeoutError, socket.timeout, URLError, OSError):
+            return None
+        if status != 200:
+            return None
+        try:
+            value = json.loads(raw) if raw else {}
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return None
+        container = value.get("workflows") if isinstance(value, dict) else None
+        rows = container.get("workflows") if isinstance(container, dict) else None
+        if not isinstance(rows, list):
+            return None
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            normalized_result = _normalize_result(row.get("result") or {})
+            error_code = _workflow_error_code(row)
+            normalized_row = {
+                "workflow_id": _first(row, "workflow_id", "task_id", "id"),
+                "state": _first(row, "state", "status"),
+                "terminal": row.get("terminal"),
+                "result": normalized_result,
+            }
+            if error_code:
+                normalized_row["error_code"] = error_code
+            workflows.append(normalized_row)
+    return {
+        "ok": True,
+        "snapshot": {
+            "has_more_tasks": False,
+            "workflows": {
+                "workflows": workflows,
+                "total_count": len(workflows),
+                "has_more": False,
+            },
+        },
+    }
+
+
 def upstream_json(payload: dict[str, object]) -> dict[str, object]:
     base_url = _origin(payload.get("base_url"))
     credential = _cdk(payload.get("cdk"))
@@ -241,34 +389,83 @@ def upstream_json(payload: dict[str, object]) -> dict[str, object]:
             raise AdapterError("platform_action_id_invalid", 400)
         headers["Idempotency-Key"] = action_id
         headers["X-Client-Action-ID"] = action_id
+    checkout_task_cursor = str(payload.get("checkout_task_cursor") or "").strip()
+    if checkout_task_cursor:
+        if (
+            method != "GET"
+            or path != "/api/platform/frontend/bootstrap"
+            or len(checkout_task_cursor) > 500
+            or any(character.isspace() for character in checkout_task_cursor)
+        ):
+            raise AdapterError("platform_checkout_task_cursor_invalid", 400)
+        headers["X-Checkout-Task-Cursor"] = checkout_task_cursor
+    if method == "GET" and path == "/api/platform/frontend/bootstrap" and not checkout_task_cursor:
+        targeted = _targeted_bootstrap(base_url, credential, headers)
+        if targeted is not None:
+            return {
+                "ok": True,
+                "contract_version": CONTRACT_VERSION,
+                "status": 200,
+                "value": targeted,
+            }
     request = Request(urljoin(base_url, path.lstrip("/")), data=data, method=method, headers=headers)
     try:
         response = _opener().open(request, timeout=45)
         status = int(response.status)
+        response_headers = response.headers
         raw = _read_limited(response, MAX_JSON_BYTES)
     except HTTPError as error:
         status = int(error.code)
+        response_headers = error.headers
         raw = _read_limited(error, MAX_JSON_BYTES)
     except (TimeoutError, socket.timeout, URLError, OSError):
         raise AdapterError("platform_request_outcome_unknown") from None
+    direct_rate_limit = (
+        status == 429 and method == "POST" and path == "/api/platform/extraction-operations/direct"
+    )
     if not raw:
         value: object = {}
     else:
         try:
             value = json.loads(raw)
         except (UnicodeDecodeError, json.JSONDecodeError):
-            if status == 403:
+            if direct_rate_limit:
+                value = {}
+            elif status == 403:
                 raise AdapterError("platform_non_json_403") from None
-            if status == 429:
+            elif status == 429:
                 raise AdapterError("platform_non_json_429") from None
-            if 500 <= status <= 599:
+            elif 500 <= status <= 599:
                 raise AdapterError("platform_non_json_5xx") from None
-            raise AdapterError("platform_non_json_response") from None
+            else:
+                raise AdapterError("platform_non_json_response") from None
+    normalized = _normalize_response(path, value)
+    if method == "GET" and "/tasks" in path and "/extraction-operations/" in path:
+        _remember_task_ids(credential, normalized)
+    if direct_rate_limit:
+        normalized = {}
+        code = _machine_code(value)
+        if code:
+            normalized["error_code"] = code
+        resets_at = value.get("resets_at") if isinstance(value, dict) else None
+        if type(resets_at) is int and 0 < resets_at <= 253402300799:
+            normalized["resets_at"] = resets_at
+        if isinstance(value, dict) and (value.get("accepted") is True or _first(value, "operation_id", "operation")):
+            normalized["accepted"] = True
+        if code.upper() == "AT_DAILY_LIMIT_REACHED":
+            for name in ("limited_ordinals", "rate_limited_ordinals"):
+                ordinals = value.get(name)
+                if isinstance(ordinals, list) and len(ordinals) <= 1000:
+                    normalized[name] = [ordinal for ordinal in ordinals if type(ordinal) is int and 1 <= ordinal <= 1000]
+    if status == 429 and isinstance(normalized, dict):
+        retry_after = _retry_after_seconds(response_headers)
+        if retry_after is not None:
+            normalized["retry_after_seconds"] = retry_after
     return {
         "ok": True,
         "contract_version": CONTRACT_VERSION,
         "status": status,
-        "value": _normalize_response(path, value),
+        "value": normalized,
     }
 
 
@@ -284,6 +481,11 @@ def _apply_live_event(event: str, value: object, output: dict[str, object]) -> N
     elif event == "payment_availability" and str(value.get("provider_id") or "").lower() == "gopay":
         output["payment_pool_available"] = value.get("available")
         output["payment_accepting"] = value.get("accepting_payments")
+        output["payment_cooldown_within_hour"] = value.get("cooldown_within_hour")
+        output["payment_cooldown_next_hour"] = value.get("cooldown_next_hour")
+        output["payment_succeeded"] = value.get("payments_succeeded")
+        output["payment_observed_at"] = value.get("observed_at")
+        output["payment_return_schedule"] = value.get("return_schedule")
 
 
 def live_metrics(payload: dict[str, object]) -> dict[str, object]:

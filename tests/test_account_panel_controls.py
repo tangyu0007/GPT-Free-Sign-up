@@ -63,8 +63,8 @@ class AccountPanelControlTests(unittest.TestCase):
         self.assertIn('id="btn-query" type="button">搜索</button>', html)
         self.assertIn('<textarea id="q-accounts" rows="3"', html)
         self.assertNotIn('<input id="q-accounts"', html)
-        self.assertIn('单行：模糊搜索邮箱或 account_id；多行：每行一个完整邮箱，最多 500 个', html)
-        self.assertIn('每行粘贴一个完整邮箱进行批量精准搜索（最多 500 个）', html)
+        self.assertIn('支持多行邮箱或账号----密码----2FA，最多 500 个；只按邮箱搜索', html)
+        self.assertIn('批量粘贴邮箱或账号----密码----2FA，每行一个', html)
         self.assertNotIn("副线程会独立补密码、邮箱验证、会话和 TOTP", html)
         self.assertLess(html.index('id="btn-query"'), html.index('id="account-export-feedback"'))
         self.assertLess(html.index('id="account-export-feedback"'), html.index('class="account-filter-bar"'))
@@ -93,8 +93,12 @@ class AccountPanelControlTests(unittest.TestCase):
         self.assertIn('<option value="discount">半价</option>', html)
         self.assertIn('<option value="ineligible">无优惠</option>', html)
         self.assertIn('<option value="pending">待检测</option>', html)
+        offer_filter = html.split('id="account-offer-filter"', 1)[1].split('</select>', 1)[0]
         for removed_offer in ("Plus 生效中", "无零元/半价优惠", "待复测", "账号停用", "无 AT"):
-            self.assertNotIn(f'>{removed_offer}</option>', html)
+            self.assertNotIn(f'>{removed_offer}</option>', offer_filter)
+        self.assertIn('id="account-team-filter"', html)
+        self.assertIn('id="btn-account-team-check"', html)
+        self.assertIn('team_trial_status: accountTeamStatus', html)
         self.assertIn('registered_date: accountRegisteredDate', html)
         self.assertNotIn('<th>方式</th>', html)
         self.assertNotIn(">查看凭据</button>", html)
@@ -194,7 +198,7 @@ class AccountPanelControlTests(unittest.TestCase):
         self.assertIn('queueAccountFilterLoad("search")', html)
         self.assertIn('queueAccountFilterLoad("filters")', html)
         self.assertIn('if (mode === "search")', html)
-        self.assertIn('return new URLSearchParams({q: $("q-accounts").value.trim()});', html)
+        self.assertIn('return new URLSearchParams({q: window.parseLibrarySearch($("q-accounts").value).query || ""});', html)
         self.assertIn('q: "",', html)
         self.assertIn('accountAppliedParams = buildAccountParams(accountAppliedMode);', html)
         self.assertIn('new URLSearchParams(accountAppliedParams || buildAccountParams(accountAppliedMode))', html)
@@ -202,7 +206,7 @@ class AccountPanelControlTests(unittest.TestCase):
         self.assertIn('btn.textContent = value;', html)
         self.assertIn('const labels = {eligible: "0元", discount: "半价", ineligible: "无优惠", pending: "待检测"};', html)
         self.assertIn(
-            'if (currentTab === "accounts") { refreshAccountAvailableDates(); syncActiveAccountTokenJob(); syncActiveAccountOfferJob(); syncActiveAccountHealthJob(); syncActiveAccountCombinedJob(); syncActiveAccountPlanJob(); }',
+            'if (currentTab === "accounts") { refreshAccountAvailableDates(); syncActiveAccountTokenJob(); syncActiveAccountOfferJob(); syncActiveAccountTeamJob(); syncActiveAccountHealthJob(); syncActiveAccountCombinedJob(); syncActiveAccountPlanJob(); }',
             html,
         )
         self.assertIn('else panelStorage.appendChild(wallPanels.heading);', pipeline)

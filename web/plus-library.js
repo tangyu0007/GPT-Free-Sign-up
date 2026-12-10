@@ -8,6 +8,7 @@
     total: 0,
     query: "",
     loading: false,
+    reloadPending: false,
     actionBusy: false,
     sequence: 0,
     timer: 0,
@@ -50,9 +51,9 @@
     const number = Number(value);
     return Number.isFinite(number) ? Math.max(0, Math.min(100, number)) : null;
   };
-  const quotaCell = (value) => {
+  const quotaCell = (value, checkedAt) => {
     const percent = percentValue(value);
-    if (percent === null) return '<span class="plus-quota-unknown">未获取</span>';
+    if (percent === null) return `<span class="plus-quota-unknown">${checkedAt ? "官方未返回" : "未获取"}</span>`;
     const label = Number.isInteger(percent) ? String(percent) : percent.toFixed(1);
     const tone = percent <= 20 ? "low" : percent <= 50 ? "medium" : "good";
     return `<div class="plus-quota-cell ${tone}"><strong>${label}%</strong><span><i style="width:${percent}%"></i></span></div>`;
@@ -279,7 +280,8 @@
   }
 
   async function load() {
-    if (state.loading || byId("tab-plus-library").hidden) return;
+    if (state.loading) { state.reloadPending = true; return; }
+    if (byId("tab-plus-library").hidden) return;
     state.loading = true;
     const sequence = ++state.sequence;
     byId("plus-library-refresh").disabled = true;
@@ -297,6 +299,7 @@
     } finally {
       state.loading = false;
       byId("plus-library-refresh").disabled = false;
+      if (state.reloadPending) { state.reloadPending = false; void load(); }
     }
   }
 
@@ -329,8 +332,8 @@
         <td><span class="plus-library-status ${health[1]}"${health[2] ? ` title="${escapeHTML(health[2])}"` : ""}>${escapeHTML(health[0])}</span></td>
         <td>${escapeHTML(timeText(item.registered_at))}</td>
         <td>${escapeHTML(timeText(item.added_at))}</td>
-        <td>${quotaCell(item.codex_5h_remaining_percent)}</td>
-        <td>${quotaCell(item.codex_7d_remaining_percent)}</td>
+        <td>${quotaCell(item.codex_5h_remaining_percent, item.codex_usage_checked_at)}</td>
+        <td>${quotaCell(item.codex_7d_remaining_percent, item.codex_usage_checked_at)}</td>
         <td>${quotaRefreshCell(item)}</td>
         <td><div class="plus-library-actions">
           <button class="btn ${smsRecorded ? "ok" : ""}" type="button" data-plus-action="sms-status" data-account-key="${key}" data-account-email="${email}" data-sms-recorded="${smsRecorded ? "1" : "0"}" title="仅作为手工记录，不会调用接码服务">${smsRecorded ? "已接码" : "未接码"}</button>
@@ -465,7 +468,13 @@
 
   byId("plus-library-search-form").addEventListener("submit", (event) => {
     event.preventDefault();
-    state.query = byId("plus-library-search").value.trim();
+    const parsed = window.parseLibrarySearch(byId("plus-library-search").value);
+    if (parsed.error) {
+      byId("plus-library-error").textContent = parsed.error;
+      byId("plus-library-error").hidden = false;
+      return;
+    }
+    state.query = parsed.query;
     state.page = 1;
     load();
   });

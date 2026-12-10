@@ -122,6 +122,20 @@ class PlusLibraryTests(unittest.TestCase):
         self.assertEqual(sold["total"], 1)
         self.assertTrue(sold["items"][0]["sms_recorded"])
 
+    def test_batch_credential_search_uses_only_exact_deduplicated_emails(self) -> None:
+        with closing(sqlite3.connect(self.current)) as connection:
+            connection.execute(
+                "INSERT INTO plus_library(canonical_key,email,checkout_success,confirmed_plus,hidden,sold,sold_at,first_added_at,updated_at,checkout_completed_at) "
+                "VALUES('email:other@example.test','other@example.test',1,1,0,0,'','2026-11-03T00:00:00Z','','')"
+            )
+        with patch.object(self.manager, "_schedule_confirmed_plus_sync"):
+            result = self.manager.plus_library("PLUS@example.test----private-password----private-totp\nplus@example.test\nmissing@example.test")
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["items"][0]["email"], "plus@example.test")
+        self.assertNotIn("private-password", json.dumps(result))
+        with self.assertRaisesRegex(ValueError, "完整邮箱"):
+            self.manager.plus_library("plus@example.test\ninvalid")
+
     def test_existing_destination_is_not_reimported_from_legacy(self) -> None:
         with closing(sqlite3.connect(self.current)) as connection:
             connection.execute(

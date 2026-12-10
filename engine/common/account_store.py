@@ -2332,7 +2332,7 @@ def _account_search_spec(value: Any) -> tuple[str, tuple[str, ...] | str]:
         emails: list[str] = []
         seen: set[str] = set()
         for line in lines:
-            email = _norm_email(line)
+            email = _norm_email(line.split("----", 1)[0].strip())
             if not re.fullmatch(r"[^@\s]+@[^@\s]+", email):
                 raise ValueError("批量搜索必须每行填写一个完整邮箱")
             if email in seen:
@@ -2343,7 +2343,10 @@ def _account_search_spec(value: Any) -> tuple[str, tuple[str, ...] | str]:
                 raise ValueError(f"批量搜索一次最多 {ACCOUNT_SEARCH_MAX_EMAILS} 个邮箱")
         return "emails", tuple(emails)
 
-    single = _norm_email(lines[0])
+    credential_line = "----" in lines[0]
+    single = _norm_email(lines[0].split("----", 1)[0].strip())
+    if credential_line and not re.fullmatch(r"[^@\s]+@[^@\s]+", single):
+        raise ValueError("搜索内容必须以完整邮箱开头")
     if re.fullmatch(r"[^@\s]+@[^@\s]+", single):
         return "emails", (single,)
     return "substring", lines[0].lower()
