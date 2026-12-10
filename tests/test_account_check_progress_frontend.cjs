@@ -38,7 +38,11 @@ function setup(api, mode = "combined") {
     accountOfferJobId: "",
     accountOfferActionBusy: false,
     accountOfferStopping: false,
+    accountFiltersDirty: false,
+    accountFilteredTotal: 2,
     accountAppliedParams: {},
+    currentAccountFilterParams: () => "offer_status=team_zero",
+    confirm: () => true,
     reloads: 0,
     savedRefreshes: 0,
     api,
@@ -199,6 +203,48 @@ test("offer progress distinguishes missing measurements, failures, and undetecte
   });
   assert.match(stopped, /尚无结果 30877/);
   assert.match(stopped, /已停止派发新任务/);
+});
+
+test("one offer action starts one job and renders PLUS and Team results", async () => {
+  const requests = [];
+  const page = setup(async (url, options) => {
+    requests.push([url, options.method]);
+    return {job: {job_id: "offers", mode: "plus_and_team", status: "running",
+      total: 2, done: 2, eligible: 1, team_eligible: 1, no_offer: 1}};
+  }, "offer");
+  await page.stop();
+  assert.deepEqual(requests, [["/api/accounts/trial-eligibility?offer_status=team_zero", "POST"]]);
+  assert.match(page.renders.at(-1).detail, /PLUS 0 元 1.*TEAM 0 元 1.*无优惠 1/);
+});
+
+test("smart results count each final outcome once when legacy counters overlap", () => {
+  const {context} = setup(async () => ({job: null}));
+  const progress = context.window.accountCheckProgress.describe({
+    status: "completed", total: 24747, done: 24747, fast_token_invalid: 0, token_repaired: 228,
+    token_reauth_required: 17838, health_reauth_required: 17838,
+    token_error: 6681, health_error: 6681, reauth_unresolved: 16876,
+    reauth_review_pending: 0, manual_review: 962, infrastructure_error: 6681,
+  });
+  assert.match(progress, /已处理 24747 \/ 24747/);
+  assert.match(progress, /查出 AT 失效 0 · 已修复 228 · 仍需重登 16876 · 人工复核 962/);
+  assert.match(progress, /检测未确认 6681/);
+  assert.doesNotMatch(progress, /33752/);
+});
+
+test("old smart snapshots keep unclassified errors and new zero counts stay zero", () => {
+  const {context} = setup(async () => ({job: null}));
+  const describe = context.window.accountCheckProgress.describe;
+  const old = {
+    status: "completed", total: 24747, done: 24747, token_repaired: 228,
+    health_reauth_required: 962, health_error: 23557, token_error: 23557,
+  };
+  assert.match(describe(old), /仍需重登 962.*未细分异常 23557/);
+  assert.doesNotMatch(describe(old), /检测未确认|人工复核/);
+  const classified = describe({...old, reauth_unresolved: 0, manual_review: 962, infrastructure_error: 0});
+  assert.match(classified, /仍需重登 0 · 人工复核 962.*检测未确认 0/);
+  assert.doesNotMatch(classified, /未细分异常/);
+  const pending = describe({...classified, reauth_review_pending: 24520});
+  assert.match(pending, /登录请求待核实 24520/);
 });
 
 test("offer drain shows in-flight, saving and undispatched counts without a duplicate stop", async () => {

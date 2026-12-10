@@ -89,16 +89,17 @@ class AccountPanelControlTests(unittest.TestCase):
         self.assertIn('/api/accounts/available-dates?', html)
         self.assertIn('refreshAccountAvailableDates()', html)
         self.assertIn('id="account-date-count"', html)
-        self.assertIn('<option value="eligible">0元</option>', html)
-        self.assertIn('<option value="discount">半价</option>', html)
-        self.assertIn('<option value="ineligible">无优惠</option>', html)
-        self.assertIn('<option value="pending">待检测</option>', html)
         offer_filter = html.split('id="account-offer-filter"', 1)[1].split('</select>', 1)[0]
+        for value, label in (("eligible", "PLUS 0 元"), ("discount", "PLUS 半价"),
+                             ("team_zero", "TEAM 0 元"), ("no_offer", "无优惠"), ("unchecked", "未检测")):
+            self.assertIn(f'<option value="{value}">{label}</option>', offer_filter)
         for removed_offer in ("Plus 生效中", "无零元/半价优惠", "待复测", "账号停用", "无 AT"):
             self.assertNotIn(f'>{removed_offer}</option>', offer_filter)
-        self.assertIn('id="account-team-filter"', html)
-        self.assertIn('id="btn-account-team-check"', html)
-        self.assertIn('team_trial_status: accountTeamStatus', html)
+        self.assertNotIn('id="account-team-filter"', html)
+        self.assertNotIn('id="btn-account-team-check"', html)
+        self.assertIn('id="btn-account-offer-check" type="button" disabled>测优惠</button>', html)
+        self.assertIn('<option value="at_invalid">AT 失效</option>', html)
+        self.assertIn('<option value="reauth_required">需重登</option>', html)
         self.assertIn('registered_date: accountRegisteredDate', html)
         self.assertNotIn('<th>方式</th>', html)
         self.assertNotIn(">查看凭据</button>", html)
@@ -204,9 +205,9 @@ class AccountPanelControlTests(unittest.TestCase):
         self.assertIn('new URLSearchParams(accountAppliedParams || buildAccountParams(accountAppliedMode))', html)
         self.assertIn('if (field === "totp_code" && btn.dataset.totpCode)', html)
         self.assertIn('btn.textContent = value;', html)
-        self.assertIn('const labels = {eligible: "0元", discount: "半价", ineligible: "无优惠", pending: "待检测"};', html)
+        self.assertNotIn('<th>Team试用</th>', html)
         self.assertIn(
-            'if (currentTab === "accounts") { refreshAccountAvailableDates(); syncActiveAccountTokenJob(); syncActiveAccountOfferJob(); syncActiveAccountTeamJob(); syncActiveAccountHealthJob(); syncActiveAccountCombinedJob(); syncActiveAccountPlanJob(); }',
+            'if (currentTab === "accounts") { refreshAccountAvailableDates(); syncActiveAccountTokenJob(); syncActiveAccountOfferJob(); syncActiveAccountHealthJob(); syncActiveAccountCombinedJob(); syncActiveAccountPlanJob(); }',
             html,
         )
         self.assertIn('else panelStorage.appendChild(wallPanels.heading);', pipeline)

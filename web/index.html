@@ -263,15 +263,15 @@
           <div class="account-task-progress-track" aria-hidden="true"><i id="account-task-progress-bar"></i></div>
           <p id="account-task-progress-detail">等待任务开始</p>
         </div>
-        <p id="account-export-feedback" class="account-health-hint account-search-feedback" aria-live="polite">筛选条件不会自动查询；设置完成后请点击“查询”。Team 免费试用资格检测、智能测试、检测优惠、检测套餐、导出和删除均处理当前筛选的全部结果。</p>
+        <p id="account-export-feedback" class="account-health-hint account-search-feedback" aria-live="polite">设置筛选后点击“查询”。智能测试、测优惠、检测套餐、导出和删除均处理当前筛选的全部结果。</p>
+        <p id="account-session-maintenance" class="account-health-hint" hidden></p>
       </div>
       <div class="account-filter-bar" aria-label="账号筛选条件">
         <label>注册状态<select id="account-registration-filter"><option value="">全部</option><option value="complete">注册完成</option><option value="pending">副线程补全中</option></select></label>
-        <label>健康状态<select id="account-health-filter"><option value="">全部</option><option value="alive">检测正常</option><option value="limited">限流</option><option value="invalid">失效</option><option value="reauth_required">AT失效 / 需重登</option><option value="error">异常</option><option value="unknown">未检测</option></select></label>
+        <label>健康状态<select id="account-health-filter"><option value="">全部</option><option value="alive">检测正常</option><option value="limited">限流</option><option value="at_invalid">AT 失效</option><option value="reauth_required">需重登</option><option value="invalid">账号失效</option><option value="error">异常</option><option value="unknown">未检测</option></select></label>
         <label>注册时间<select id="account-age-filter"><option value="">全部</option><option value="older_than_3d" data-account-age="older_than_3d">超过3天</option></select></label>
         <label class="account-date-filter-label"><span>注册日期</span><span class="account-date-filter-control"><select id="account-date-filter" aria-label="按上海时间注册日期筛选" disabled><option value="">打开账号库后加载日期</option></select><span id="account-date-count" class="account-date-count" aria-live="polite" hidden></span></span></label>
-        <label>优惠状态<select id="account-offer-filter"><option value="">全部</option><option value="eligible">0元</option><option value="discount">半价</option><option value="ineligible">无优惠</option><option value="pending">待检测</option></select></label>
-        <label>Team试用资格<select id="account-team-filter"><option value="">全部</option><option value="eligible">可试用</option><option value="ineligible">不可用</option><option value="unknown">待复测</option><option value="pending">待检测</option></select></label>
+        <label>优惠状态<select id="account-offer-filter"><option value="">全部</option><option value="eligible">PLUS 0 元</option><option value="discount">PLUS 半价</option><option value="team_zero">TEAM 0 元</option><option value="no_offer">无优惠</option><option value="unchecked">未检测</option></select></label>
         <label title="优先按实测出口国家分组；出口未测时使用注册时保存的 B2Proxy 国家。">国家分组<select id="account-exit-country-filter"><option value="">全部</option></select></label>
         <button class="btn account-filter-offer" id="btn-account-filter-query" type="button">查询</button>
         <strong id="account-query-feedback" class="account-query-feedback" role="status" aria-live="polite">设置筛选后点击“查询”</strong>
@@ -281,8 +281,7 @@
         <button class="btn primary" id="btn-account-export" type="button" disabled>导出账号</button>
         <button class="btn" id="btn-account-session-import" type="button">导入完整会话</button>
         <button class="btn account-filter-offer" id="btn-account-token-check" type="button" hidden disabled>测 AT</button>
-        <button class="btn account-filter-offer" id="btn-account-offer-check" type="button" disabled>检测优惠</button>
-        <button class="btn account-filter-offer" id="btn-account-team-check" type="button" disabled>检查 Team 免费试用资格</button>
+        <button class="btn account-filter-offer" id="btn-account-offer-check" type="button" disabled>测优惠</button>
         <button class="btn account-filter-offer" id="btn-account-health-check" type="button" hidden disabled>测活</button>
         <button class="btn account-filter-offer" id="btn-account-combined-check" type="button" disabled>智能测试</button>
         <button class="btn account-filter-offer" id="btn-account-plan-check" type="button" disabled>检测套餐</button>
@@ -339,7 +338,7 @@
       </div>
       <div class="account-filter-bar platform-checkout-filter-bar" aria-label="一条龙账号筛选条件">
         <label>注册状态<select id="platform-checkout-registration-filter"><option value="">全部</option><option value="complete">注册完成</option><option value="pending">副线程补全中</option></select></label>
-        <label>健康状态<select id="platform-checkout-health-filter"><option value="">全部</option><option value="alive">检测正常</option><option value="limited">限流</option><option value="invalid">失效</option><option value="reauth_required">AT失效 / 需重登</option><option value="error">异常</option><option value="unknown">未检测</option></select></label>
+        <label>健康状态<select id="platform-checkout-health-filter"><option value="">全部</option><option value="alive">检测正常</option><option value="limited">限流</option><option value="invalid">账号失效</option><option value="reauth_required">需重登</option><option value="error">异常</option><option value="unknown">未检测</option></select></label>
         <label>注册时间<select id="platform-checkout-age-filter"><option value="">全部</option><option value="older_than_3d">超过3天</option></select></label>
         <label>注册日期<select id="platform-checkout-date-filter"><option value="">全部日期</option></select></label>
         <label>优惠状态<select id="platform-checkout-offer-filter"><option value="">全部</option><option value="eligible">0元</option><option value="discount">半价</option><option value="ineligible">无优惠</option><option value="pending">待检测</option></select></label>
@@ -792,7 +791,7 @@
 </dialog>
 
 <dialog id="mail-message-dialog"><div class="dialog-head"><h2 id="mail-message-title">邮箱邮件</h2><button class="btn" data-close-dialog>关闭</button></div><p id="mail-message-note" class="hint"></p><div class="row"><button class="btn" id="mail-message-refresh">刷新邮件</button></div><div id="mail-message-body" style="margin-top:18px"></div></dialog>
-<script src="/assets/account-check-progress.js?v=20261202-offer-progress"></script>
+<script src="/assets/account-check-progress.js?v=20261210-session-review"></script>
 <script>
 "use strict";
 
@@ -804,7 +803,7 @@ let logRefreshBusy = false;
 const LOG_DOM_LIMIT = 800;
 let currentTab = "register";
 let accountPage = 1;
-let accountStatus = "", accountRegistrationStatus = "", accountRegisteredAge = "", accountRegisteredDate = "", accountOfferStatus = "", accountTeamStatus = "", accountExitCountry = "", accountRequestSequence = 0;
+let accountStatus = "", accountRegistrationStatus = "", accountRegisteredAge = "", accountRegisteredDate = "", accountOfferStatus = "", accountExitCountry = "", accountRequestSequence = 0;
 let accountAppliedMode = "filters", accountAppliedParams = null;
 let accountRequestController = null, accountFilteredTotal = 0, accountFiltersDirty = true;
 let accountDateRequestController = null, accountDateRequestSequence = 0;
@@ -814,7 +813,6 @@ const POOL_QUERY_TIMEOUT_MS = 8000;
 let poolRequestPromise = null;
 let accountCurrentPageKeys = [], accountDeleteBusy = false;
 let accountOfferJobId = "", accountOfferActionBusy = false, accountOfferStopping = false;
-let accountTeamJobId = "", accountTeamActionBusy = false, accountTeamStopping = false;
 let accountHealthPollTimer = 0, accountHealthJobId = "", accountHealthActionBusy = false;
 let accountCombinedJobId = "", accountCombinedActionBusy = false, accountCombinedStopping = false;
 let accountPlanPollTimer = 0, accountPlanJobId = "", accountPlanActionBusy = false;
@@ -992,7 +990,7 @@ document.querySelectorAll("nav button[data-tab]").forEach((btn) => {
       b.setAttribute("aria-selected", String(b === btn)));
     document.querySelectorAll("main > section").forEach((s) =>
       (s.hidden = s.id !== `tab-${currentTab}`));
-    if (currentTab === "accounts") { refreshAccountAvailableDates(); syncActiveAccountTokenJob(); syncActiveAccountOfferJob(); syncActiveAccountTeamJob(); syncActiveAccountHealthJob(); syncActiveAccountCombinedJob(); syncActiveAccountPlanJob(); }
+    if (currentTab === "accounts") { refreshAccountAvailableDates(); syncActiveAccountTokenJob(); syncActiveAccountOfferJob(); syncActiveAccountHealthJob(); syncActiveAccountCombinedJob(); syncActiveAccountPlanJob(); }
     if (currentTab === "pool") { loadPool(); loadMailboxProviders(); }
     if (currentTab === "one-stop") window.platformCheckoutPage?.activate();
     if (currentTab === "email-rebind") window.emailRebindPage?.activate();
@@ -1167,6 +1165,14 @@ async function refreshStatus() {
   const backgroundThreadPill = $("pill-background-thread");
   const recovery = data.idle_recovery || {};
   if (window.pipelineUI) window.pipelineUI.updateRecovery(recovery);
+  const sessionMaintenance = $("account-session-maintenance");
+  const sessions = recovery.session_maintenance;
+  sessionMaintenance.hidden = !sessions?.checked_at;
+  if (sessions?.checked_at) {
+    const countLabel = (key) => Number(sessions[key] || 0).toLocaleString("zh-CN");
+    sessionMaintenance.textContent = `副线程会话统计 · AT 失效 ${countLabel("at_invalid")} · 需重登 ${countLabel("reauth_required")} · 待人工 ${countLabel("manual_review")} · 新会话待复验 ${countLabel("awaiting_verification")}`;
+    sessionMaintenance.title = `上次统计 ${new Date(sessions.checked_at).toLocaleString("zh-CN")}`;
+  }
   const backgroundActive = Boolean(recovery.active);
   const backgroundPending = Math.max(0, Number(recovery.pending_count || 0));
   const retryAt = Number(recovery.next_attempt_at || 0);
@@ -1602,7 +1608,6 @@ function syncAccountFilterState() {
   accountRegisteredAge = $("account-age-filter").value;
   accountRegisteredDate = $("account-date-filter").value;
   accountOfferStatus = $("account-offer-filter").value;
-  accountTeamStatus = $("account-team-filter").value;
   accountExitCountry = $("account-exit-country-filter").value;
 }
 
@@ -1610,10 +1615,7 @@ function updateAccountActionLabels() {
   $("btn-account-token-check").textContent = accountTokenJobId ? "停止测 AT" : "测 AT";
   $("btn-account-offer-check").textContent = accountOfferStopping ? "正在收尾…"
     : accountOfferActionBusy ? "正在准备…"
-    : accountOfferJobId ? "停止检测" : "检测优惠";
-  $("btn-account-team-check").textContent = accountTeamStopping ? "正在收尾…"
-    : accountTeamActionBusy ? "正在准备…"
-    : accountTeamJobId ? "停止 Team 资格检测" : "检查 Team 免费试用资格";
+    : accountOfferJobId ? "停止测优惠" : "测优惠";
   $("btn-account-health-check").textContent = accountHealthJobId ? "停止测活" : "测活";
   $("btn-account-combined-check").textContent = accountCombinedStopping ? "正在停止智能测试…"
     : accountCombinedJobId ? "停止智能测试" : "智能测试";
@@ -1627,32 +1629,29 @@ function updateAccountActionAvailability() {
   if (!accountExportController) $("btn-account-export").disabled = accountExportCountBusy || !hasAppliedRows || accountDeleteBusy;
   if (!accountTokenJobId && !accountTokenActionBusy) {
     $("btn-account-token-check").disabled = !hasAppliedRows
-      || Boolean(accountOfferJobId || accountTeamJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId)
+      || Boolean(accountOfferJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId)
       || accountDeleteBusy;
   }
   $("btn-account-offer-check").disabled = accountOfferActionBusy || accountOfferStopping
     || (!accountOfferJobId && (!hasAppliedRows
-      || Boolean(accountTokenJobId || accountTeamJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId) || accountDeleteBusy));
-  $("btn-account-team-check").disabled = accountTeamActionBusy || accountTeamStopping
-    || (!accountTeamJobId && (!hasAppliedRows
-      || Boolean(accountTokenJobId || accountOfferJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId) || accountDeleteBusy));
+      || Boolean(accountTokenJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId) || accountDeleteBusy));
   if (!accountHealthJobId && !accountHealthActionBusy) {
-    $("btn-account-health-check").disabled = !hasAppliedRows || Boolean(accountTokenJobId || accountOfferJobId || accountTeamJobId || accountCombinedJobId || accountPlanJobId) || accountDeleteBusy;
+    $("btn-account-health-check").disabled = !hasAppliedRows || Boolean(accountTokenJobId || accountOfferJobId || accountCombinedJobId || accountPlanJobId) || accountDeleteBusy;
   }
   $("btn-account-combined-check").disabled = accountCombinedActionBusy || accountCombinedStopping
     || (!accountCombinedJobId && (!hasAppliedRows
-      || Boolean(accountTokenJobId || accountOfferJobId || accountTeamJobId || accountHealthJobId || accountPlanJobId) || accountDeleteBusy));
+      || Boolean(accountTokenJobId || accountOfferJobId || accountHealthJobId || accountPlanJobId) || accountDeleteBusy));
   if (!accountPlanJobId && !accountPlanActionBusy) {
     $("btn-account-plan-check").disabled = !hasAppliedRows
-      || Boolean(accountTokenJobId || accountOfferJobId || accountTeamJobId || accountHealthJobId || accountCombinedJobId) || accountDeleteBusy;
+      || Boolean(accountTokenJobId || accountOfferJobId || accountHealthJobId || accountCombinedJobId) || accountDeleteBusy;
   }
   $("btn-account-delete-filtered").disabled = accountDeleteBusy || !hasAppliedRows
-    || Boolean(accountTokenJobId || accountOfferJobId || accountTeamJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId)
-    || accountTokenActionBusy || accountOfferActionBusy || accountTeamActionBusy || accountHealthActionBusy || accountCombinedActionBusy || accountPlanActionBusy || Boolean(accountExportController);
+    || Boolean(accountTokenJobId || accountOfferJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId)
+    || accountTokenActionBusy || accountOfferActionBusy || accountHealthActionBusy || accountCombinedActionBusy || accountPlanActionBusy || Boolean(accountExportController);
   updateAccountActionLabels();
   const rowBusy = Boolean(
-    accountTokenJobId || accountOfferJobId || accountTeamJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId
-    || accountTokenActionBusy || accountOfferActionBusy || accountTeamActionBusy || accountHealthActionBusy || accountCombinedActionBusy || accountPlanActionBusy || accountDeleteBusy
+    accountTokenJobId || accountOfferJobId || accountHealthJobId || accountCombinedJobId || accountPlanJobId
+    || accountTokenActionBusy || accountOfferActionBusy || accountHealthActionBusy || accountCombinedActionBusy || accountPlanActionBusy || accountDeleteBusy
   );
   for (const button of document.querySelectorAll(".account-row-action")) {
     button.disabled = rowBusy;
@@ -1660,7 +1659,7 @@ function updateAccountActionAvailability() {
   }
 }
 
-function markAccountFiltersDirty(message = "筛选条件已改变，请点击“查询”后再运行智能测试、检测优惠、检测套餐或导出。") {
+function markAccountFiltersDirty(message = "筛选条件已改变，请点击“查询”后再运行智能测试、测优惠、检测套餐或导出。") {
   accountFiltersDirty = true;
   accountFilteredTotal = NaN;
   accountCurrentPageKeys = [];
@@ -1686,7 +1685,6 @@ function accountAvailableDateParams() {
     registration_status: $("account-registration-filter").value,
     registered_age: $("account-age-filter").value,
     offer_status: $("account-offer-filter").value,
-    team_trial_status: $("account-team-filter").value,
     exit_country: $("account-exit-country-filter").value,
   });
 }
@@ -1811,7 +1809,6 @@ function buildAccountParams(mode) {
     registered_age: accountRegisteredAge,
     registered_date: accountRegisteredDate,
     offer_status: accountOfferStatus,
-    team_trial_status: accountTeamStatus,
     exit_country: accountExitCountry,
   });
 }
@@ -1852,7 +1849,7 @@ function renderAccountTaskProgress(kind, job, detail = "") {
     "health_invalid", "health_reauth_required", "health_error", "health_failed",
   ].some((name) => Number(job[name] || 0) > 0);
   const titles = {
-    token: "测 AT", offer: "检测优惠", team: "Team 免费试用资格", health: "测活", combined: "智能测试", plan: "检测套餐",
+    token: "测 AT", offer: "测优惠", health: "测活", combined: "智能测试", plan: "检测套餐",
   };
   const states = {
     preparing: "准备中", queued: "排队中", running: "进行中", stopping: "正在停止",
@@ -2005,7 +2002,7 @@ async function startAccountOfferCheck() {
       $("account-export-feedback").textContent = "当前筛选没有账号，请先调整筛选条件。";
       return;
     }
-    if (!confirm(`将检测当前查询的全部 ${accountFilteredTotal} 个账号。会话失效会列为待维护。是否继续？`)) return;
+    if (!confirm(`检查这 ${accountFilteredTotal} 个账号的 PLUS 优惠和 Team 免费试用资格？`)) return;
   }
   accountOfferProgress.pause();
   accountOfferActionBusy = true;
@@ -2029,64 +2026,6 @@ async function startAccountOfferCheck() {
     accountOfferActionBusy = false;
     updateAccountActionAvailability();
     if (needsSync) syncActiveAccountOfferJob();
-  }
-}
-
-const accountTeamProgress = offerCheckProgress.createPoller({
-  request: (signal) => api("/api/accounts/team-trial/progress?summary=true", {signal}),
-  onSnapshot(job, previous) {
-    const active = offerCheckProgress.isActive(job);
-    const wasActive = offerCheckProgress.isActive(previous);
-    accountTeamJobId = active ? job.job_id : "";
-    accountTeamStopping = active && job.status === "stopping";
-    updateAccountActionAvailability();
-    const ended = wasActive && job?.job_id === previous.job_id && !active;
-    if (active || ended) renderAccountTaskProgress("team", job, teamTrialJobText(job));
-    else if (wasActive) renderAccountTaskProgress("team", {...previous, status: "unavailable"}, "服务端暂未返回 Team 资格任务状态。");
-    if (ended) markAccountFiltersDirty("可点击“查询”查看已保存的 Team 免费试用资格。");
-  },
-  onUnavailable(previous) {
-    if (offerCheckProgress.isActive(previous)) renderAccountTaskProgress("team", previous, `正在重新连接 · ${teamTrialJobText(previous)}`);
-  },
-});
-
-function teamTrialJobText(job) {
-  return `可试用 ${Number(job.eligible || 0)} · 不可用 ${Number(job.ineligible || 0)} · 待复测 ${Number(job.unknown || 0)} · 检测失败 ${Number(job.failed || 0)}`;
-}
-
-function syncActiveAccountTeamJob() {
-  if (!accountTeamActionBusy) void accountTeamProgress.refresh();
-}
-
-async function startAccountTeamCheck() {
-  if (accountTeamActionBusy || accountTeamStopping) return;
-  const jobId = accountTeamJobId;
-  if (!jobId) {
-    if (accountFiltersDirty || !accountFilteredTotal) {
-      $("account-export-feedback").textContent = "请先点击“查询”，选择要检测的 FREE 账号。";
-      return;
-    }
-    if (!confirm(`将检查当前查询的全部 ${accountFilteredTotal} 个账号的 Team 免费试用资格。会话失效会列为检测失败。是否继续？`)) return;
-  }
-  accountTeamProgress.pause();
-  accountTeamActionBusy = true;
-  accountTeamStopping = Boolean(jobId);
-  updateAccountActionAvailability();
-  let needsSync = false;
-  try {
-    const endpoint = jobId
-      ? `/api/accounts/team-trial/${encodeURIComponent(jobId)}/stop`
-      : `/api/accounts/team-trial?${currentAccountFilterParams()}`;
-    const data = await api(endpoint, {method: "POST"});
-    accountTeamProgress.track(data.job);
-  } catch (error) {
-    needsSync = true;
-    accountTeamStopping = false;
-    $("account-export-feedback").textContent = `${jobId ? "停止" : "启动"} Team 资格检测失败：${error.message}`;
-  } finally {
-    accountTeamActionBusy = false;
-    updateAccountActionAvailability();
-    if (needsSync) syncActiveAccountTeamJob();
   }
 }
 
@@ -2223,7 +2162,7 @@ async function startAccountCombinedCheck() {
       $("account-export-feedback").textContent = "当前查询没有账号，请先调整筛选条件并点击“查询”。";
       return;
     }
-    if (!confirm(`将对当前查询条件下的全部 ${accountFilteredTotal} 个账号运行智能测试：第1步校验 AT，AT 通过即确认账号存活；第2步仅处理失效 AT，优先静默刷新，仍无效则重登并再次验证。当天已正常检测且凭据未变化的账号会直接跳过。智能测试不会检测优惠；优惠请手动点击“检测优惠”。是否继续？`)) return;
+    if (!confirm(`将对当前查询条件下的全部 ${accountFilteredTotal} 个账号运行智能测试：第1步校验 AT，AT 通过即确认账号存活；第2步仅处理失效 AT，优先静默刷新，仍无效则重登并再次验证。当天已正常检测且凭据未变化的账号会直接跳过。智能测试不会检测优惠。是否继续？`)) return;
   }
   accountCombinedProgress.pause();
   accountCombinedActionBusy = true;
@@ -2689,7 +2628,6 @@ async function deleteFilteredAccounts() {
         registered_age: params.get("registered_age") || "",
         registered_date: params.get("registered_date") || "",
         offer_status: params.get("offer_status") || "",
-        team_trial_status: params.get("team_trial_status") || "",
         exit_country: params.get("exit_country") || "",
         group: params.get("group") || "",
         expected_count: accountFilteredTotal,
@@ -2744,6 +2682,11 @@ async function loadAccounts() {
   feedback.textContent = `${queryLabel}中：正在读取账号索引…`;
   try {
     data = await api(`/api/accounts?${params}`, {signal: controller.signal});
+    const newOfferFilter = ["team_zero", "no_offer", "unchecked"].includes(params.get("offer_status"));
+    if (newOfferFilter && !Object.hasOwn(data.offer_counts || {}, "team_zero")
+      || params.get("status") === "at_invalid" && !Object.hasOwn(data.health_counts || {}, "at_invalid")) {
+      throw new Error("当前服务版本不支持该筛选条件，请使用新版 Rust 面板。");
+    }
   } catch (err) {
     if (err?.name === "AbortError") {
       if (queryTimedOut && sequence === accountRequestSequence) {
@@ -2788,15 +2731,29 @@ async function loadAccounts() {
     return;
   }
   const healthTag = (row) => {
-    const h = String(row.health_status || "unknown");
+    const h = row.health_status === "reauth_required" && ["invalid", "expired"].includes(row.access_token_status)
+      ? "at_invalid" : String(row.health_status || "unknown");
     const probeError = String(row.health_probe_error || row.health_check_hint || "").trim();
-    if (probeError && ["alive", "limited"].includes(h)) {
-      return `<span class="tag warn">${h === "alive" ? "上次正常 / 本次异常" : "限流 / 本次异常"}</span>`;
-    }
-    const cls = h === "alive" ? "ok" : h === "invalid" ? "bad"
+    const cls = h === "alive" ? "ok" : ["invalid", "at_invalid"].includes(h) ? "bad"
       : h === "limited" || h === "reauth_required" || h === "registration_incomplete" || h === "error" ? "warn" : "";
-    const label = {alive: "检测正常", limited: "限流", invalid: "失效", reauth_required: "AT失效 / 需重登", registration_incomplete: "注册未完成", error: "异常", unknown: "未检测"};
-    return `<span class="tag ${cls}">${esc(label[h] || h || "未检测")}</span>`;
+    const label = {alive: "检测正常", limited: "限流", invalid: "账号失效", at_invalid: "AT 失效", reauth_required: "需重登", registration_incomplete: "注册未完成", error: "异常", unknown: "未检测"};
+    const reasons = {
+      password_rejected: "原密码未通过",
+      verification_required: "需要在官方页面完成验证",
+      credentials_required: "缺少可确认的登录凭据",
+      identity_mismatch: "会话与原账号身份不一致",
+      result_unconfirmed: "上一次重登结果无法确认",
+      access_rejected: "平台拒绝登录",
+      rate_limited: "平台限制登录请求",
+      session_rejected: "新会话复验未通过",
+    };
+    const reason = reasons[row.session_review_reason];
+    const review = h !== "invalid" && reason
+      ? `<span class="tag warn" title="${esc(`${reason}。请通过官方页面处理，再导入同账号的新会话。`)}">待人工</span>`
+      : row.session_awaiting_verification ? '<span class="tag warn">新会话待复验</span>' : "";
+    const lastProbeFailed = probeError && ["alive", "limited"].includes(h);
+    const health = lastProbeFailed ? (h === "alive" ? "上次正常 / 本次异常" : "限流 / 本次异常") : label[h] || h;
+    return `<span class="tag ${lastProbeFailed ? "warn" : cls}">${esc(health)}</span> ${review}`;
   };
   const networkExitText = (row) => {
     const exit = row.network_exit || {};
@@ -2811,22 +2768,19 @@ async function loadAccounts() {
     return [country, String(exit.ip)].filter(Boolean).join(" · ");
   };
   const offerTag = (row) => {
-    const status = ["eligible", "discount", "ineligible"].includes(row.trial_eligibility_status)
-      ? row.trial_eligibility_status : "pending";
-    const labels = {eligible: "0元", discount: "半价", ineligible: "无优惠", pending: "待检测"};
-    const cls = status === "eligible" ? "ok" : status === "discount" ? "warn" : "";
-    return `<span class="tag ${cls}">${labels[status]}</span>`;
-  };
-  const teamTrialTag = (row) => {
-    const status = String(row.team_trial_status || "pending");
-    const labels = {eligible: "可试用", ineligible: "不可用", unknown: "待复测", pending: "待检测"};
-    const cls = status === "eligible" ? "ok" : status === "unknown" ? "warn" : "";
-    return `<span class="tag ${cls}" title="${esc(row.team_trial_checked_at || '')}">${labels[status] || labels.pending}</span>`;
+    const plus = row.trial_eligibility_status, team = row.team_trial_status;
+    const tags = [];
+    if (plus === "eligible") tags.push('<span class="tag ok">PLUS 0 元</span>');
+    if (plus === "discount") tags.push('<span class="tag warn">PLUS 半价</span>');
+    if (team === "eligible") tags.push('<span class="tag ok">TEAM 0 元</span>');
+    if (!tags.length) tags.push(plus === "ineligible" && team === "ineligible"
+      ? '<span class="tag">无优惠</span>' : '<span class="tag" title="至少一项优惠资格尚未确认">未检测</span>');
+    return tags.join(" ");
   };
   $("accounts-wrap").innerHTML = `<table>
     <thead><tr>
       <th>邮箱</th><th>健康</th><th>注册状态</th><th>账+密+2FA</th><th>密码</th>
-       <th>2FA</th><th>Token</th><th>套餐</th><th>优惠</th><th>Team试用</th><th>已注册时间</th><th>操作</th>
+      <th>2FA</th><th>Token</th><th>套餐</th><th>优惠</th><th>已注册时间</th><th>操作</th>
     </tr></thead>
     <tbody>${items.map((r) => `<tr>
       <td class="mono">${esc(r.email)}</td>
@@ -2837,8 +2791,7 @@ async function loadAccounts() {
       <td><button class="btn account-credential-btn" type="button" data-account-key="${esc(r.delete_key || '')}" data-credential-field="totp_code" ${r.has_totp ? '' : 'disabled'} title="${r.has_totp ? '点击获取当前 2FA 验证码；显示后再点一次复制' : '该账号没有已保存的 2FA'}">${r.has_totp ? '获取' : '缺失'}</button></td>
       <td><button class="btn account-credential-btn" type="button" data-account-key="${esc(r.delete_key || '')}" data-credential-field="access_token" ${r.has_access_token ? '' : 'disabled'} title="${r.has_access_token ? '点击复制完整 Access Token' : '该账号没有 AT'}">${r.has_access_token ? 'AT' : '缺失'}</button></td>
       <td>${esc(r.registration_state === "registration_incomplete" && !r.has_access_token ? "—" : r.plan_type || "—")}</td>
-       <td>${offerTag(r)}</td>
-       <td>${teamTrialTag(r)}</td>
+      <td>${offerTag(r)}</td>
       <td class="mono registered-age-cell" data-registered-age="${esc(r.registered_at || '')}" data-registration-state="${esc(r.registration_state || '')}" title="${esc(registeredAtTitle(r.registered_at, r.registration_state))}">${registeredAgeText(r.registered_at, r.registration_state)}</td>
       <td><div class="account-actions">${r.recovery_pending && !r.has_registration_profile && r.registration_profile_required ? `<button class="btn primary" data-recovery-action="profile">补全全部资料</button>` : ''}<button class="btn account-row-action" type="button" data-account-row-action="combined" data-account-key="${esc(r.delete_key || '')}" data-account-email="${esc(r.email || '')}" data-row-label="智能测试">智能测试</button><button class="btn account-row-action" type="button" data-account-row-action="offer" data-account-key="${esc(r.delete_key || '')}" data-account-email="${esc(r.email || '')}" data-row-label="测优惠">测优惠</button><button class="btn account-row-action" type="button" data-account-row-action="plan" data-account-key="${esc(r.delete_key || '')}" data-account-email="${esc(r.email || '')}" data-row-label="测套餐">测套餐</button></div></td>
     </tr>`).join("")}</tbody></table>`;
@@ -2856,7 +2809,6 @@ $("btn-query").addEventListener("click", () => queueAccountFilterLoad("search"))
 $("btn-account-filter-query").addEventListener("click", () => queueAccountFilterLoad("filters"));
 $("btn-account-token-check").addEventListener("click", startAccountTokenCheck);
 $("btn-account-offer-check").addEventListener("click", startAccountOfferCheck);
-$("btn-account-team-check").addEventListener("click", startAccountTeamCheck);
 $("btn-account-health-check").addEventListener("click", startAccountHealthCheck);
 $("btn-account-combined-check").addEventListener("click", startAccountCombinedCheck);
 $("btn-account-plan-check").addEventListener("click", startAccountPlanCheck);
@@ -2867,7 +2819,7 @@ $("q-accounts").addEventListener("input", () => {
     $("account-export-feedback").textContent = "搜索内容已改变；当前筛选查询结果不受影响，点击“搜索”后才按邮箱搜索。";
   }
 });
-for (const id of ["account-registration-filter", "account-health-filter", "account-age-filter", "account-date-filter", "account-offer-filter", "account-team-filter", "account-exit-country-filter"]) {
+for (const id of ["account-registration-filter", "account-health-filter", "account-age-filter", "account-date-filter", "account-offer-filter", "account-exit-country-filter"]) {
   $(id).addEventListener("change", () => {
     if (id !== "account-date-filter") resetAccountAvailableDates();
     if (accountAppliedMode === "filters") markAccountFiltersDirty();

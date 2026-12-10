@@ -452,13 +452,13 @@
     },
     {
       "path": "rust-panel/target/release/registration-rust-panel.exe",
-      "bytes": 35466752,
-      "sha256": "6bc3ec4312da3de8b90be29ef8a8376900380553d4c4578b4298f422bdb41698"
+      "bytes": 35792896,
+      "sha256": "62e29953e2cd0619292ff750a1e459daf1acf063ee20198971405e09f3e1d41b"
     },
     {
       "path": "tests/test_account_check_progress_frontend.cjs",
-      "bytes": 9268,
-      "sha256": "7c6ac353a8c314e48c903f9ce8ed1eb32c61d8239cdbd2ba559334039f1b5d28"
+      "bytes": 11681,
+      "sha256": "0d3e07c8cbec97edd73195ccf2acf33fbba4114ce2d0c0a23ffb525868c4643c"
     },
     {
       "path": "tests/test_account_combined_jobs.py",
@@ -482,8 +482,8 @@
     },
     {
       "path": "tests/test_account_panel_controls.py",
-      "bytes": 35774,
-      "sha256": "c884d6079dfd35d12ab38a49576466f451b5cf1c5e16a3ac7adf793c1ff70e57"
+      "bytes": 35858,
+      "sha256": "8063a4ee5c8cb6b36b22af708765b9407c197f62abfb0197f687305d98bd70bd"
     },
     {
       "path": "tests/test_account_plan_jobs.py",
@@ -777,8 +777,8 @@
     },
     {
       "path": "web/account-check-progress.js",
-      "bytes": 9710,
-      "sha256": "aaa3ad7897d7d4464c7ab1c78694b6b4f5452bd022879bcc0dbf8f821ceaad0f"
+      "bytes": 10742,
+      "sha256": "696774dbcd88d5bc53c814c1d26b3b58ec7d9f699a01b0472eaf9cdf2b49ad1d"
     },
     {
       "path": "web/account-recovery.js",
@@ -797,8 +797,8 @@
     },
     {
       "path": "web/index.html",
-      "bytes": 195668,
-      "sha256": "665b0f61a4a9a53ea3cfa799f50eb275b4b8fee985273a19b7feeaea13e2e15e"
+      "bytes": 193125,
+      "sha256": "00639086ba57efc8b9555ca5780107625166933a82a75530937c37fa04f2faba"
     },
     {
       "path": "web/mailboxes.js",

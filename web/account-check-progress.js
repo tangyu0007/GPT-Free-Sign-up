@@ -134,9 +134,15 @@
     if (Number(job.adaptive_rate_limited_percent) > 0) adaptive.push(`429 ${Number(job.adaptive_rate_limited_percent).toFixed(1)}%`);
     if (Number(job.adaptive_timeout_percent) > 0) adaptive.push(`超时 ${Number(job.adaptive_timeout_percent).toFixed(1)}%`);
     if (job.adaptive_reason) adaptive.push(String(job.adaptive_reason));
-    const unresolved = Number(job.token_reauth_required || 0) + Number(job.token_deactivated || 0)
-      + tokenErrors + Number(job.health_invalid || 0) + Number(job.health_reauth_required || 0)
-      + healthErrors;
+    const reauthRequired = Number(job.reauth_unresolved ?? job.health_reauth_required ?? job.token_reauth_required ?? 0);
+    const reviewPending = Number(job.reauth_review_pending ?? 0);
+    const manualReview = Number(job.manual_review ?? 0);
+    const reviewDetail = job.manual_review == null ? "" : ` · 人工复核 ${manualReview}`;
+    const pendingDetail = reviewPending > 0 ? ` · 登录请求待核实 ${reviewPending}` : "";
+    const checkErrors = Number(job.infrastructure_error ?? Math.max(tokenErrors, healthErrors));
+    const checkErrorLabel = job.infrastructure_error == null ? "未细分异常" : "检测未确认";
+    const deactivated = Number(job.health_invalid ?? job.token_deactivated ?? 0);
+    const unresolved = reauthRequired + reviewPending + manualReview + deactivated + checkErrors;
     const outcome = job.status === "stopping" ? "正在停止，等待在途任务和结果保存"
       : job.status === "stopped" ? "智能测试已停止"
       : job.status === "completed" ? (unresolved > 0 ? "处理完成，仍有账号待处理" : "智能测试完成")
@@ -146,10 +152,10 @@
       + phaseTiming
       + (adaptive.length ? ` · ${adaptive.join(" · ")}` : "")
       + ` · 今日正常跳过 ${job.today_skipped || 0}`
-      + ` · AT有效 ${job.token_valid || 0} · 已修复 ${job.token_repaired || 0}`
-      + ` · 需重登 ${job.token_reauth_required || 0} · AT停用 ${job.token_deactivated || 0} · AT异常 ${tokenErrors}`
-      + ` · 测活正常 ${job.health_alive || 0} · 限流 ${job.health_limited || 0}`
-      + ` · 失效 ${job.health_invalid || 0} · 需重登 ${job.health_reauth_required || 0} · 测活异常 ${healthErrors}`;
+      + ` · AT 有效 ${job.token_valid || 0} · 查出 AT 失效 ${job.fast_token_invalid || 0}`
+      + ` · 已修复 ${job.token_repaired || 0} · 仍需重登 ${reauthRequired}${pendingDetail}${reviewDetail}`
+      + ` · 账号失效 ${deactivated} · 限流 ${job.health_limited || 0}`
+      + ` · ${checkErrorLabel} ${checkErrors}`;
   }
 
   function describeOffer(job) {
@@ -184,9 +190,17 @@
       }
       if (job.adaptive_reason) parts.push(job.adaptive_reason);
     }
-    parts.push(`零元 ${job.eligible || 0}`, `半价 ${job.discount || 0}`, `无优惠 ${job.ineligible || 0}`);
+    if (job.mode === "plus_and_team") {
+      parts.push(`PLUS 0 元 ${job.eligible || 0}`, `PLUS 半价 ${job.discount || 0}`,
+        `TEAM 0 元 ${job.team_eligible || 0}`, `无优惠 ${job.no_offer || 0}`, `未检测 ${job.unchecked || 0}`);
+    } else if (job.mode === "team_trial") {
+      parts.push(`TEAM 0 元 ${job.eligible || 0}`, `Team 无优惠 ${job.ineligible || 0}`);
+    } else {
+      parts.push(`PLUS 0 元 ${job.eligible || 0}`, `PLUS 半价 ${job.discount || 0}`, `无优惠 ${job.ineligible || 0}`);
+    }
     if (job.active) parts.push(`已订阅 ${job.active}`);
-    if (job.unknown) parts.push(`待复测 ${job.unknown}`);
+    if (job.unknown && job.mode !== "plus_and_team") parts.push(`待复测 ${job.unknown}`);
+    if (job.team_failed) parts.push(`Team 检测失败 ${job.team_failed}`);
     const labels = {
       proxy_connection: "代理连接失败", timeout: "请求超时", invalid_at: "会话待维护",
       account_info_timeout: "账号信息查询超时", account_timeout: "账号流程超时",
