@@ -452,8 +452,8 @@
     },
     {
       "path": "rust-panel/target/release/registration-rust-panel.exe",
-      "bytes": 35888640,
-      "sha256": "e506e257954abbd3e7d2dff70a4261e6af24a03df2f178ccc336ab557b0ae07f"
+      "bytes": 35923968,
+      "sha256": "711b802ba1f2326f73c6397cfd35d39376b979c4b4efe7b1ad9ed78a078247f0"
     },
     {
       "path": "tests/test_account_check_progress_frontend.cjs",
