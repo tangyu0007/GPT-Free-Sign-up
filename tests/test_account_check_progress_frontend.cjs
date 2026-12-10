@@ -186,6 +186,7 @@ test("offer progress distinguishes missing measurements, failures, and undetecte
     total: 31177,
     done: 300,
     failed: 300,
+    at_renewed: 12,
     ineligible: 0,
     adaptive_cpu_percent: null,
     adaptive_memory_percent: null,
@@ -195,7 +196,11 @@ test("offer progress distinguishes missing measurements, failures, and undetecte
   assert.match(progress, /CPU／内存待采样/);
   assert.doesNotMatch(progress, /CPU 0%|内存 0%/);
   assert.match(progress, /无优惠 0/);
+  assert.match(progress, /AT 已续期 12/);
   assert.match(progress, /检测失败 300（代理连接失败 262、响应异常 38）/);
+  const renewalFailures = describeOffer({...fixture, failed: 3,
+    failure_reasons: {invalid_at: 1, needs_relogin: 2}});
+  assert.match(renewalFailures, /检测失败 3（需要重登 2、AT 续期失败 1）/);
   const stopped = describeOffer({
     ...fixture,
     status: "stopped",

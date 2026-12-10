@@ -201,8 +201,10 @@
     if (job.active) parts.push(`已订阅 ${job.active}`);
     if (job.unknown && job.mode !== "plus_and_team") parts.push(`待复测 ${job.unknown}`);
     if (job.team_failed) parts.push(`Team 检测失败 ${job.team_failed}`);
+    if (job.at_renewed) parts.push(`AT 已续期 ${job.at_renewed}`);
     const labels = {
-      proxy_connection: "代理连接失败", timeout: "请求超时", invalid_at: "会话待维护",
+      proxy_connection: "代理连接失败", timeout: "请求超时", invalid_at: "AT 续期失败",
+      needs_relogin: "需要重登", identity_mismatch: "账号身份不匹配", review_required: "需人工复核",
       account_info_timeout: "账号信息查询超时", account_timeout: "账号流程超时",
       subscription_timeout: "订阅查询超时", coupon_timeout: "优惠查询超时",
       offer_timeout: "优惠流程超时", rate_limited: "接口限流", forbidden: "接口拒绝",
